@@ -1,18 +1,18 @@
-Dexie can open any indexedDB database, no matter if you've created it via raw indexedDB or another indexedDB wrapper. It's very simple:
+Dexieは、それが生のindexedDBで作成されたものであれ、他のindexedDBラッパーで作成されたものであれ、どんなindexedDBデータベースも開くことができる。非常に簡単である。
 
-# How to migrate
+# 移行の方法
 
-1. Publish [this HTML page](https://github.com/dfahlander/Dexie.js/blob/master/samples/open-existing-db/dump-databases.html) somewhere in the same origin as your app resides (such as http://locahost:8080/dump-databases.html).
-2. Use Chrome or Opera to navigate to your existing app (to ensure it will create the database your way). Then just navigate to the dump-database.html page and copy the generated code from the output and your with your app.
+1. Publish [このHTMLページ](https://github.com/dfahlander/Dexie.js/blob/master/samples/open-existing-db/dump-databases.html)をあなたのアプリを置いた同じoriginのどこか（たとえば、 http://locahost:8080/dump-databases.html）で公開する。
+2. Chrome か Operaを使って既存のアプリにアクセスする（確実にデータベーすを作成するため）。次に dump-database.html にアクセスし、生成されたコードをコピーしてアプリに追加する。
 
-That's all. After that, you may even use Dexie and your own raw indexedDB code / other wrapper in parallell if you like.
+これだけだ。以後、Dexieを使うことができ、お好みであれば生のindexedDBコードや他のラッパーも使用することができる。
 
-*NOTE: Dexie will use the version number divided by 10. Nothing to be afraid of. It just is like that. [Here's an explanation](https://github.com/dfahlander/Dexie.js/issues/59).*
+*注: Dexieは10で割ったバージョン番号を使用する。何も心配はいらない。そういうものだ。[説明はここにある](https://github.com/dfahlander/Dexie.js/issues/59)*
 
 
-# What you will see
+# 何を見ることになるか
 
-A log window will display your existing database schema in Dexie format. Copy and paste that into your app code to get up running with Dexie. It will show something like the following:
+ログウィンドウに既存のデータベーススキーマがDexieフォーマットで表示される。Dexieで実行できるように、それを既存のアプリのコードにコピー＆ペーストする。次のような感じだ。
 
 ```
 Dumping Databases
@@ -27,14 +27,14 @@ Finished dumping databases
 ==========================
 
 ```
-Just copy that code into your app and start querying your existing data with Dexie.
+このコードをアプリにコピーし、Dexieを使って既存のデータベースを検索してみて欲しい。
 
-# Demigration
+# 逆移行
 
-You can always go back to not using Dexie if you later on decides so, or you could run parts of the code through Dexie and parts through the raw indexedDB API.
+後でDexieを使わないと決めた場合、いつでも戻すことが可能である。また、一部のコードでDexieを使い、別の部分では生のindexedDB APIを使うことも可能である。
 
-If demigrating, just be aware of the [version multiplied by 10](https://github.com/dfahlander/Dexie.js/issues/59) thingie. If you're on version(2) in Dexie, your raw database would be on version 20. That shouldn't be a problem as long as you're aware of it.
+逆移行する際には、例の[バージョンを10倍する](https://github.com/dfahlander/Dexie.js/issues/59)ことに注意すること。Dexieでversion(2)である場合は、生のデータベースではバージョン20になる。それは知っている限り問題にはならないはずである。
 
-Happy migration!
+幸せな移行を!
 
-#### [Back to tutorial](Tutorial)
+#### [チュートリアルに戻る](Tutorial)

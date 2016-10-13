@@ -1,42 +1,41 @@
-### 1. Understand Promises
+### 1. Promiseを理解する
 
-Make sure you learn at least the basic practices of A+ promises before diving too deep into Dexie.
+Dexieに深く分け入る前には少なくともA+ promiseの基本的な慣行学ぶ必要があります。
 
-Here's a little test. Please review the code below and then ask yourself if you understood what it was doing...
+以下はちょっとしたテストである。以下のコードを読み、それが何をしているか理解できるか自問されたい。
 
 ```js
 function doSomething() {
-    // Important: Understand why we use 'return' here and what we actually return!
+    // 重要: ここでなぜ 'return' を使っているのか、実際何を返しているのか理解せよ。
     return db.friends.where('name').startsWith('A').first().then(function (aFriend) {
-        return aFriend.id; // Important: Understand what 'return' means here!
+        return aFriend.id; // 重要: ここでの 'return' は何を意味しているか理解せよ。
     }).then (function (aFriendsId) {
-        // Important: Understand what it means to return another Promise here:
+        // 重要: ここで別つPromiseを返すことは何を意味するか理解せよ。
         return fetch ('https://blablabla/friends/' + aFriendsId);
     });
 }
 
-// Important: Undestand how you would call and consume the doSomething() function.
+// 重要: どのようにdoSomething()関数をcallし、consumeするかを理解せよ。
 ```
 
-Was there any of the "Understand" parts that you didn't understand? Then you would benefit from learning a little about promises. This will be useful knowledge whatever lib you'll be using. Some links to dive into:
+「理解せよ」のいずれかで理解できないものがあったか？もしあった場合はPromiseについて少し勉強したほうが良いだろう。どのライブラリを使用するにしてもそれは有益な知識になるだろう。そのためのリンクを以下に示す。
 
 * http://www.html5rocks.com/en/tutorials/es6/promises/
 * https://pouchdb.com/2015/05/18/we-have-a-problem-with-promises.html
 
-### 2. Be wise when catching promises!
-Short Version:
+### 2. Promiseをcatchする際は賢く!
+
+簡略版:
 
 ```
-Top-level code (such as on event handlers) is where you should catch promises.
-Everywhere else, you should return promises to your callers rather than
-catching them, unless:
-   ...you really handle the error (not just log it)
-   ...you just want to log it, but then also re-throw it. 
+最上位のコード（イベントハンドラなど）がPromiseをcatchすべき場所である。その他の場所では、以下の場合を除いて、Promiseはcatchするのではなく呼び出し元に返すべきである。
+   ...（単なるログ出力ではなく）本当にエラーを処理する場合
+   ...ログ出力したいだけであるがその後にエラーをre-throwする場合
 ```
 
-Long Version:
+詳細版:
 
-It's bad practice to do this everywhere:
+以下をあらゆる場所で行うのは悪い習慣である:
 ```js
 function somePromiseReturningFunc() {
     return db.friends.add({
@@ -47,20 +46,21 @@ function somePromiseReturningFunc() {
     });
 }
 ```
-It's much better to do just this:
+これだけのほうがはるかに良い:
 ```js
 function somePromiseReturningFunc() {
     return db.friends.add({
         name: 'foo',
         age: 40
     });
-    // Don't catch! The caller wouldn't find out that an error occurred if you do!
-    // We are returning a Promise, aren't we? Let caller catch it instead!
+    // catchしない。catchしたら呼び出し元はエラーが発生したことを知ることができない。
+    // Promiseを返しているんだから、catchは呼ば出し元に任そう。
 }
 ```
-If you catch a promise, your resulting promise will be considered successful. It's like doing try..catch in a function where it should be done from the caller, or caller's caller instead. Your flow would continue even after the error has occured.
+Promiseをcatchしたら、その結果のPromiseは成功したとみなされる。それは関数中でtry..catchをするようなものであるが、それは呼び出し元、あるいは呼び出し元の呼び出し元で行われるべきである。処理の流れはエラーが発生した後も継続するだろう。
 
-In transaction scopes, it is even more important to NOT catch promises because if you do, transaction will commit! Catching a promise should mean you have a way to handle the error gracefully. If you don't have that, don't catch it!
+トランザクションスコープの中では、Promiseをcatchしないことがさらに重要である。catchしたらトランザクションがコミットしてしまうからである。Promiseをcatchすることはエラーをgracefullyに処理する方法を持っていることを意味するべきである。その方法をもっていないのなら、catchしてはならない。
+
 ```js
 function myDataOperations() {
     return db.transaction('rw', db.friends, db.pets, function(){
@@ -70,13 +70,13 @@ function myDataOperations() {
             return db.pets.where('name').startsWith('b').toArray();
         }).then (function (pets) {
             ....
-        }); // Don't catch! Transaction SHOULD abort if error occur, shouldn't it?
+        }); // catchしない。トランザクションはエラーが発生してもアボートするべきではない、そうでしょ？
 
-    }); // Don't catch! Let the caller catch us instead! I mean we are returning a promise, aren't we?!
+    }); // catchしない。catchは呼び出し元に任せなさい。Promiseを返しているんだから、そうでしょ?!
 }
 ```
 
-But on an event handler or other root-level scope, always catch! Why?! Because you are the last one to catch it since you are NOT returning Promise! You have no caller that expects a promise and you are the sole responsible of catching and informing the user about any error. If you don't catch it anywhere, an error will end-up in the global [Dexie.Promise.on.error](Promise.on.error) handler and logged to the console as a warning (unless you override [Dexie.Promise.on.error](Promise.on.error)).
+ただし、イベントハンドラなどのルートレベルのスコープでは常にcatchせよ。何故か?そこではPromiseを返さないのだから、そこがPromiseをcatchする最後の場所だからである。そこにはPromiseを期待する呼び出し元はなく、エラーを補足してユーザに通知する責任を持つ唯一の場所である。どこでもPromiseをcatchしていない場合、エラーは最終的にはグローバルの[Dexie.Promise.on.error](Promise.on.error)ハンドラに渡され、（[Dexie.Promise.on.error](Promise.on.error)をオーバーライド指定ない限り）警告としてコンソールに出力される。
 
 ```js
 somePromiseReturningFunc().catch(function (err) {
@@ -85,22 +85,22 @@ somePromiseReturningFunc().catch(function (err) {
 });
 ```
 
-Sometimes you really WANT to handle an explicit error because you know it can happen and you have a way to work around it.
+時には、エラーが発生する可能性があり、それを回避する方法を持っているので、実際にエラーを明示的に処理したい場合もある。
 ```js
 function getHillary() {
     return db.friends.where('[firstName+lastName]').equals(['Hillary', 'Clinton']).toArray()
           .catch('DataError', function (err) {
-              // May fail in IE/Edge because it lacks support for compound keys.
-              // Use a fallback method:
+              // IE/Edgeは複合キーをサポートしていないので失敗する可能性がある。
+              // fallbackメソッドを使用する:
               return db.friends.where('firstName').equals('Hillary')
                        .and(function (friend) { return friend.lastName == 'Clinton'; });
           });
     });
 });
 ```
-In the above exampe, we are handling the error because we know it may happen and we have a way to solve that.
+上の例では、エラーを処理している。エラーが発生する可能性があることがわかっており、その解決策を持っているかである。
 
-What about if you want to log stuff for debugging purpose? Just remember to rethrow the error if you do.
+デバックのためログ出力したい場合はどうするか。その場合はエラーをrethrowすることｗ思い出せば良い。
 
 ```js
 function myFunc() {
@@ -108,43 +108,42 @@ function myFunc() {
         return db.friends.add({name: 'foo'});
     }).catch(function (err) {
         console.error("Failed to add foo!: " + err);
-        throw err; // Re-throw the error to abort flow!
+        throw err; // 処理をアボートするためにエラーをRe-throw!
     }).then(function(id){
         return db.pets.add({name: 'bar', daddy: id});
     }).catch(function (err) {
         console.error("Failed to add bar!: " + err);
-        throw err; // Re-throw the error!
+        throw err; // エラーをRe-throw!
     }).then (function() {
         ...
     });
 });
 ```
 
-All uncaught Dexie.Promises will by default be logged to the console (using console.warn()). You can override this behavior by subscribing to [Dexie.Promise.on('error')](Promise.on.error):
+catchされなかったすべてのDexie.Promiseはデフォルトでは（console.warn()を使って）コンソールにログ出力される。このふるまいは[Dexie.Promise.on('error')](Promise.on.error)を購読することで上書きすることができる。
 
 ```js
 Dexie.Promise.on('error', function(err) {
-    // Log to console or show en error indicator somewhere in your GUI...
+    // コンソールにログ出力するか、GUIのどこかにエラーインジケータを表示する...
     console.error('Uncaught Promise: ' + (err.stack || err));
     $('#appErrorLabel').text(err.message || err);
-    return false; // Don't call the default handler.
+    return false; // デフォルトハンドラを呼び出さない。
 });
 ```
-Subscribing to this event overrides the default handler (that logs to console) if you return false from your handler. Note that when this event is triggered, your code has failed to catch a promise at the top of its chain, for example in an event handler that does not return a promise itself.
+ハンドラがfalseを返している場合、このイベントの購読はデフォルトハンドラ（コンソールへのログ出力）を上書きする。このイベントが発火された場合は、一連の処理の最上位（たとえば、Promiseを返さないイベントハンドラ）でPromiseをcatchできなかったことを意味していることに注意されたい。
 
-### 3. Don't use other async APIs inside transactions!
+### 3. トランザクションの中では他の非同期APIを使用しない!
 
-IndexedDB will commit a transaction as soon as it isn't used within a tick. This means that you MUST NOT call any other async API (at least not wait for it to finish) within a transaction scope. If you do, you will get a TransactionInactiveError thrown at you as soon as you try to use the transaction after having waited for the other async API. This is a behaviour of IndexedDB that is hard to do anything about.
+IndexedDBはtick内で使用されなくなるや否やトランザクションをコミットする。これはトランザクションスコープ内では他の非同期APIを呼んではいけない（少なくともそれの終了を待っていいけない）ことを意味する。もしそれをして、他の非同期APIを待った後にトランザクションの使用を継続しようとしたらすぐにTransactionInactiveErrorが投げられることになる。これはIndexedDBのふるまいなので、これについてはどうすることもできない。
 
-### 4. Stick to Dexie.Promise and never use another Promises within transactions!
+### 4. トランザクション内では Dexie.Promise だけを使い、他のPromiseは決して使用しない!
 
-[Dexie.Promise](Promise) is ES6 and A+ compliant, meaning that you can use any favourite promise together with Dexie. However, within transactions, DO NOT use any other promise implementation than Dexie.Promise! Otherwise the effective transaction will be gone.
+[Dexie.Promise](Promise) はES6でA+準拠である。これはDexieと共に任意の好きなPromiseを使用できることを意味する。しかし、トランザクション内においてはDexie.Promise以外の他のPromise実装を使用してはならない。さもないとトランザクションの有効性が消えてしまう。
 
-For example, if you want to use `Promise.all()` or `Promise.resolve()`, make sure to use those methods from `Dexie.Promise` instead:
+たとえば、`Promise.all()` や `Promise.resolve()` を使いたい場合は、必ず `Dexie.Promise` の該当するメソッドを使用すること:
 
 ```js
-
-var Promise = Dexie.Promise; // Have this line where you do transactions
+var Promise = Dexie.Promise; // トランザクションを行う場所にこの行を置く
 
 db.transaction('rw', db.friends, db.pets, function () {
     return Promise.resolve().then(function () {
@@ -154,68 +153,69 @@ db.transaction('rw', db.friends, db.pets, function () {
         ]);
     }).then (friendIds) {
         return Promise.all(friendIds.map(function (id) {
-            // Give a cat to each added friend:
-            return db.pets.add({kind: "Cat", friendId: id});
+            // 追加した友達の各々に猫を与える:
+            return db.pets.add({kind: 'Cat', friendId: id});
         });
     });
 });
 ```
 
-### 5. Use transaction() scopes wherever you gonna make more than one operation
-Whenever you are going to do more than a single operation on your database in a sequence, use a transaction. This will not only encapsulate your changes into an atomic operation, but also optimize your code! Internally, non-transactional operations also use a transaction but it is only used in the single operation, so if you surround your code withing a transaction, you will perform less costly operations in total.
+### 5. 2つ以上の操作を行う場合は常に transaction() スコープを使用する
 
-Using transactions gives you the following benefits:
+一連の処理でデータベースに関して2つ以上の操作を行う場合は常にトラン者クションを使用する。これにより、変更を一つのアトミック操作にカプセル化できるだけでなく、コードを最適化することにもなる。内部的には、非トランザクション操作もトランザクションを使用するが、それは単一の操作にのみ使用される。したがって、コードを一つのトランザクションで囲めば、トータルでよりコストのかけずに操作を行うことになる。
 
-* Robustness: If any error occur, transaction will be rolled back!
-* Simpler code: You may do all operations sequencially - they get queued on the transaction.
-* One single line to catch them all - exceptions, errors wherever they occur.
-* You can just fire off database operations without handling returned promises. The transaction block will catch any error explicitely.
-* Faster execution
-* Remember that a browser can close down at any moment. Think about what would happen if the user closes the browser somewhere between your operations. Would that lead to an invalid state? If so, use a transaction - that will make all operations abort if browser is closed between operations.
+トランザクションの使用は以下の利点がある。
 
-Here is how you enter a transaction block:
+* 堅牢性: どんなエラーが発生してもトランザクションはロークバックする。
+* 簡潔なコード: すべての操作はトランザクション上で整列されシーケンシャルに実行できる。
+* 例外やエラーがいつ発生しても、1行ですべてをcatchできる。
+* 返されるPromiseを処理することなくデータベース操作を鎮火できる。トランザクションブロックはどんなエラーを明示的にcatchする。
+* より高速な実行
+* ブラウザはいつでも閉じることができることを思い出されたい。操作の途中のどこかでユーザがブラウザを閉じると何がおきるか考えてみよ。不正な状態になるだろうか。もしそうなら、トランザクションを使用しなさい。トランザクションは操作の途中にブラウザが閉じられたらすべての操作をアボートさせるからだ。
+
+以下はどのようにトランザクションブロックに入るかを示したものである。
 
 ```js
 db.transaction("rw", db.friends, db.pets, function() {
-    db.friends.add({name: "Måns", isCloseFriend: 1}); // unhandled promise = ok!
-    db.friends.add({name: "Nils", isCloseFriend: 1}); // unhandled promise = ok!
-    db.friends.add({name: "Jon", isCloseFriend: 1});  // unhandled promise = ok!
-    db.pets.add({name: "Josephina", kind: "dog"});    // unhandled promise = ok!
-    // If any of the promises above fails, transaction will abort and it's promise
-    // reject.
+    db.friends.add({name: "Måns", isCloseFriend: 1}); // 未処理のPromise = ok!
+    db.friends.add({name: "Nils", isCloseFriend: 1}); // 未処理のPromise = ok!
+    db.friends.add({name: "Jon", isCloseFriend: 1});  // 未処理のPromise = ok!
+    db.pets.add({name: "Josephina", kind: "dog"});    // 未処理のPromise = ok!
+    // 上のPromiseのどれかが失敗した場合、トランザクションはアボートし、そのProjectは
+    // rejectされる。
 
-    // Since we are in a transaction, we can query the table right away and
-    // still get the results of the write operations above.
+    // トランザクション内にいるので、テーブルを検索することができ、
+    // 上のwrite操作の結果を得ることもできる。
     var promise = db.friends.where("isCloseFriend").equals(1).toArray();
 
-    // Make the transaction resolve with the last promise result
+    // トランザクションを最後のPromiseの結果でresolveする
     return promise;
 
 }).then(function (closeFriends) {
 
-    // Transaction complete.
+    // トランザクション完了
     console.log("My close friends: " + JSON.stringify(closeFriends));
 
 }).catch(function (error) {
 
-    // Log or display the error.
+    // エラーをログ出力または表示
     console.error(error);
-    // Notice that when using a transaction, it's enough to catch
-    // the transaction Promise instead of each db operation promise.
+    // トランザクションを使用する場合は、各db操作のPromiseではなくトランザクションの
+    // Promiseをcatchするだけで十分なことに注意せよ。
 });
 ```
 
-Notes:
-* `friends` and `pets` are objectStores registered using [Version.stores()](Version.stores()) method.
-* `"rw"` should be replaced with `"r"` if you are just going to read from database.
-* Also errors occurring in nested callbacks in the block will be catched by the catch() method.
+注:
+* 'friends' と 'pets' は[Version.stores()](Version.stores())メソッドを使って登録されたobjectStoreである。
+* データベースのread操作しかしない場合は、`"rw"` は `"r"` に置き換える。
+* ブロック中のネストしたコールバック内で発生したエラーもcatch()メソッドで補足される。
 
 
-### 6. Rethrow errors if transaction should be aborted
+### 6. トランザクションをアボートさせるべき時はエラーをRethrowする
 
-Saying this again.
+もう一度言おう。
 
-When you catch database operations explicitely for logging purpose, transaction will not abort unless you rethrow the error or return the rejected Promise.
+ログ出力するためにデータベース操作を明示的にcatchした場合は、エラーをrethrowするか、リジェクトしたPromiseを返さない限り、トランザクションはアボートしない。
 
 ```js
 db.transaction("rw", db.friends, function () {
@@ -223,44 +223,44 @@ db.transaction("rw", db.friends, function () {
         db.friends.add ({name: "Måns", isCloseFriend: 1})
           .catch(function (error) {
               console.error("Couldnt add Måns to the database");
-              // If not rethrowing here, error will be regarded as "handled"
-              // and transaction would not abort.
+              // ここでrethrowしないと、エラーは「処理済み」とみなされ
+              // トランザクションはアボートしない
               throw error;
           }),
         db.friends.add ({name: "Nils", isCloseFriend: 1})
    ]);
 }).then(function () {
-    // transaction committed
+    // トランザクションはコミット
 }).catch(function (error) {
-    // transaction failed
+    // トランザクションは失敗
 });
 ```
-If not rethrowing the error, Nils would be successfully added and transaction would commit since the error is regarded as handled when you catch the database operation.
+エラーをrethrowしない場合は、データベース操作をcatchした段階でエラーは処理済みとみなされるので、"Nils"は問題なく追加され、トランザクションはコミットされる。
 
-An alternate way of rethrowing the error is to replace `throw error;` with `return Promise.reject(error)`.
+エラーをrethrowする方法の代案は、`throw error;` を `return Promise.reject(error)` に置き換えることである。
 
-### 7. (Optionally:) Declare Classes
+### 7. (任意:) クラスを定義する
 
-When you declare your object stores (`db.version(1).stores({...})`), you only specify nescessary indexes, not all properties. A good practice is to have a more detailed class declaration for your persistant classes. It will help the IDE with autocomplete making life easier for you while coding. Also, it is very good to have a reference somewhere of what properties are actually used on your objects.
+objectStoreの定義(`db.version(1).stores({...})`)は、必要なインデックスを指定しているだけであり、すべてのプロパティを指定しているのではない。良い習慣としては、永続的なクラスのためのより詳細なクラス定義を持つことである。これは、コード作成を容易にするIDEの自動補完の役立つ。また、オブジェクト上でどんなプロパティがどこで実際に使われているかを示す参照を持つことはとても良いことである。
 
-There are two different methods available to accomplish this. Use whichever you prefer:
+これを行うには2つのメソッドが利用できる。好きな方を利用されたい。
 
-1. [mapToClass()](Table.mapToClass()) - map an existing class to an objectStore
-2. [defineClass()](Table.defineClass()) - let Dexie declare a class for you
+1. [mapToClass()](Table.mapToClass()) - 既存のクラスをobjectStoreにマップする
+2. [defineClass()](Table.defineClass()) - Dexieにクラス定義を任せる
 
-Whichever method you use, your database will return real instances of your mapped class, so that the expression
+どちらのメソッドを使用しても、データベースはマップされたクラスのインスタンスを返すことになる。したがって、以下の表現
 
 ```js
 (obj instanceof Class)
 ```
-will return true, and you may use any methods declared via
+はtrueを返す。また、
 
 ```js
 Class.prototype.method = function(){}
 ```
-.
+で定義した任意のメソッドを使用することができる。
 
-##### Method 1: Use [mapToClass()](Table.mapToClass()) (map existing class)
+##### メソッド 1: [mapToClass()](Table.mapToClass()) (map existing class)を使用
 
 ```js
 var db = new Dexie("MyAppDB");
@@ -270,16 +270,16 @@ db.version(1).stores({
     files: "++id,filename,extension,folderId"
 });
 
-// Folder class
+// Folderクラス
 function Folder(path, description) {
     this.path = path;
-    this.description = description; 
+    this.description = description;
 }
 Folder.prototype.save = function () {
     return db.folders.put(this);
 }
 
-/// File class
+/// Fileクラス
 function File(filename, extention, parentFolderId) {
     this.filename = filename;
     this.extention = extention;
@@ -295,7 +295,7 @@ db.files.mapToClass(File);
 
 ```
 
-##### Method 2: Use [defineClass()](Table.defineClass())
+##### メソッド 2: [defineClass()](Table.defineClass())を使用
 
 ```js
 var db = new Dexie("MyAppDB");
@@ -329,4 +329,4 @@ File.prototype.save = function () {
 
 ```
 
-### [Back to Tutorial](https://github.com/dfahlander/Dexie.js/wiki/Tutorial)
+### [チュートリアルに戻る](https://github.com/zuki/Dexie.js/wiki/ja/Tutorial)

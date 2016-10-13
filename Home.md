@@ -1,23 +1,23 @@
-[API Reference](API Reference)
+[APIリファレンス](API Reference)
 
-[About](Dexie.js)
+[Dexis.jsについて](Dexie.js)
 
-[Tutorial](Tutorial)
+[チュートリアル](Tutorial)
 
-[Samples](Samples)
+[サンプル](Samples)
 
-[Questions And Answers](Questions-and-Answers)
+[Q & A](Questions-and-Answers)
 
-[Addons, Adapters and Derived Work](DerivedWork)
-
-****
-
-[![Click to download](https://dl.dropboxusercontent.com/u/8907080/dexie/download-button.png)](Download)
+[アドオン、アダプター、派生ワーク](DerivedWork)
 
 ****
 
-[All Pages](_pages)
+[![ダウンロード](https://dl.dropboxusercontent.com/u/8907080/dexie/download-button.png)](Download)
 
-[stackoverflow questions tagged [dexie]](http://stackoverflow.com/questions/tagged/dexie)
+****
+
+[ページ一覧](_pages)
+
+[Stack Overflowのタグ[dexie]の質問](http://stackoverflow.com/questions/tagged/dexie)
 
 ****

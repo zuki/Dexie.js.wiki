@@ -1,4 +1,4 @@
-### Classes
+### クラス
 * [Dexie](Dexie)
 * [DexieError](DexieError)
 * [Collection](Collection)
@@ -13,28 +13,28 @@
 * [WriteableCollection](WriteableCollection) extends [Collection](Collection)
 * [WriteableTable](WriteableTable) extends [Table](Table)
 
-### [Cheat Sheet](#quick-reference)
-Jump directly to [Quick Reference](#quick-reference)
+### [チートシート](#quick-reference)
+[クイック・リファレンス](#quick-reference)へジャンプ
 
-### All Methods
-[All Pages](_pages)
+### 全メソッド
+[ページ一覧](_pages)
 
-### Operators & filters
+### オペレータとフィルタ
 * [WhereClause](WhereClause)
 * [WriteableCollection](WriteableCollection)
 
-### Addons, Adapters and Derived Work
-[Derived Work](DerivedWork)
+### アドオン、アダプタ、派生ワーク
+[派生ワーク](DerivedWork)
 
 ### Typescript
-[Using Dexie with Typescript](Typescript)
+[TypescriptでのDexieの使用](Typescript)
 
-### Knowledge Base
-[Questions and Answers](Questions-and-Answers)
+### ナレッジベース
+[Q & A](Questions-and-Answers)
 
-# Quick Reference 
+# クイック・リファレンス
 
-#### Declare Database
+#### データベースの定義
 ```js
 var db = new Dexie("MyDatabase");
 db.version(1).stores({
@@ -43,7 +43,7 @@ db.version(1).stores({
 });
 
 ```
-#### Schema Syntax
+#### スキーマの文法
 
 <table>
 <tr><td>++</td><td>Auto-incremented primary key</td></tr>
@@ -52,9 +52,9 @@ db.version(1).stores({
 <tr><td>[A+B]</td><td>Compound index</td></tr>
 </table>
 
-[Complete Syntax Documentation](Version.stores())
+[文法解説の完全版](Version.stores())
 
-#### Upgrade
+#### アップグレード
 
 ```js
 db.version(1).stores({
@@ -77,17 +77,17 @@ db.version(2).stores({
     });
 });
 ```
-[Read more about database versioning](Design#database-versioning)
+[データベースのバージョンニングに関してさらに読む](Design#database-versioning)
 
-#### Class Binding
+#### クラスへのバインディング
 ```js
 class Friend {
-    // Prototype method
+    // プロトタイプメソッド
     save() {
-        return db.friends.put(this); // Will only save own props.
+        return db.friends.put(this); // 自身のプロパティのみ保存.
     }
 
-    // Prototype property
+    // プロトタイププロパティ
     get age() {
         return moment(Date.now()).diff (this.birthDate, 'years');
     }
@@ -96,30 +96,30 @@ class Friend {
 db.friends.mapToClass(Friend);
 
 ```
-Reference: [Table.mapToClass()](Table.mapToClass())
+参照: [Table.mapToClass()](Table.mapToClass())
 
-#### Add Items
+#### アイテムの追加
 
 ```js
 db.friends.add({name: "Josephine", age: 21});
 ```
 
-Reference: [WriteableTable.add()](WriteableTable.add())
+参照: [WriteableTable.add()](WriteableTable.add())
 
 ```js
 db.people.bulkAdd([{name: "Foo"},{name: "Bar"}]);
 ```
 
-Reference: [WriteableTable.bulkAdd()](WriteableTable.bulkAdd())
+参照: [WriteableTable.bulkAdd()](WriteableTable.bulkAdd())
 
 
-#### Update Items
+#### アイテムの更新
 
 ```js
 db.friends.put({id: 4, name: "Foo", age: 33});
 ```
 
-Reference: [WriteableTable.put()](WriteableTable.put())
+参照: [WriteableTable.put()](WriteableTable.put())
 
 ```js
 db.friends.bulkPut([
@@ -128,13 +128,13 @@ db.friends.bulkPut([
 ]);
 ```
 
-Reference: [WriteableTable.bulkPut()](WriteableTable.bulkPut())
+参照: [WriteableTable.bulkPut()](WriteableTable.bulkPut())
 
 ```js
 db.friends.update(4, {name: "Bar"});
 ```
 
-Reference: [WriteableTable.update()](WriteableTable.update())
+参照: [WriteableTable.update()](WriteableTable.update())
 
 ```js
 db.customers
@@ -143,22 +143,22 @@ db.customers
     .modify({discount: 0.5});
 ```
 
-Reference: [WriteableCollection.modify()](WriteableCollection.modify())
+参照: [WriteableCollection.modify()](WriteableCollection.modify())
 
 
-#### Delete items
+#### アイテムの削除
 
 ```js
 db.friends.delete(4);
 ```
 
-Reference: [WriteableTable.delete()](WriteableTable.delete())
+参照: [WriteableTable.delete()](WriteableTable.delete())
 
 ```js
 db.friends.bulkDelete([1,2,4]);
 ```
 
-Reference: [WriteableTable.bulkDelete()](WriteableTable.bulkDelete())
+参照: [WriteableTable.bulkDelete()](WriteableTable.bulkDelete())
 
 ```js
 db.logEntries
@@ -166,9 +166,9 @@ db.logEntries
     .delete();
 ```
 
-Reference: [WriteableCollection.delete()](WriteableCollection.delete())
+参照: [WriteableCollection.delete()](WriteableCollection.delete())
 
-#### Query Items
+#### アイテムのクエリ
 ```js
 db.friends
     .where("age").between(20, 25)
@@ -176,7 +176,7 @@ db.friends
     .limit(25)
     .toArray()
     .then(function (friends) {
-        // 
+        //
     });
 ```
 
@@ -199,7 +199,7 @@ db.friends
     });
 ```
 
-References: [Table.where()](Table.where()), [WhereClause](WhereClause), [Collection](Collection)
+参照: [Table.where()](Table.where()), [WhereClause](WhereClause), [Collection](Collection)
 
 ```js
 db.friends
@@ -208,7 +208,7 @@ db.friends
     .modify({discount: 0.5});
 ```
 
-References: [Table.where()](Table.where()), [WhereClause](WhereClause), [WriteableCollection.modify()](WriteableCollection.modify())
+参照: [Table.where()](Table.where()), [WhereClause](WhereClause), [WriteableCollection.modify()](WriteableCollection.modify())
 
 ```js
 db.friends
@@ -218,7 +218,7 @@ db.friends
         ...
     });
 ```
-Reference: [Table.filter()](Table.filter())
+参照: [Table.filter()](Table.filter())
 
 ```js
 db.friends
@@ -229,7 +229,7 @@ db.friends
         ...
     });
 ```
-[Read more about compound index](Compound Index)
+[複合インデックスに関してさらに読む](Compound Index)
 
 ```js
 db.friends
@@ -239,9 +239,9 @@ db.friends
     .modify(friend => friend.tags.push("marketing-target"));
 ```
 
-Reference: [Collection.or()](Collection.or())
+参照: [Collection.or()](Collection.or())
 
-#### Retrieve TOP-X items
+#### TOP-Xアイテムの抽出
 
 ```js
 db.gameSessions
@@ -255,9 +255,9 @@ db.gameSessions
             sessions.map(function (s) { return s.date }));
     });
 ```
-References: [Table.orderBy()](Table.orderBy()), [Collection.reverse()](Collection.reverse()), [Collection.limit()](Collection.limit())
+参照: [Table.orderBy()](Table.orderBy()), [Collection.reverse()](Collection.reverse()), [Collection.limit()](Collection.limit())
 
-#### Joining
+#### 結合
 ```js
 var db = new Dexie('music');
 db.version(1).stores({
@@ -270,7 +270,7 @@ var all = Dexie.Promise.all;
 
 function getBandsStartingWithA () {
 
-    // Query
+    // クエリ
     return db.bands
         .where ('name')
         .startsWith ('A')
@@ -294,7 +294,7 @@ function getBandsStartingWithA () {
 }
 ```
 
-#### Yielding Promises
+#### PromiseのYield処理
 
 [spawn()](Dexie.spawn())
 ```js
@@ -306,12 +306,12 @@ Dexie.spawn(function*() {
     var oldFriends = yield db.friends.where('age').above(75).toArray();
     console.log("Old friends: " + oldFriends.map(f => f.name));
 
-    // Give a dog to all friends over 8 years old:
+    // 9歳以上のすべての友達に犬をあげる:
     var addedPetIds = yield db.transaction('rw', db.friends, function* () {
-        // Get primary keys to all friends that should get a dog:
+        // 犬をもらえるすべての友達の主キーを得る:
         var primaryKeys = yield db.friends.where('age').above(8).primaryKeys();
         return yield Dexie.Promise.all(
-            // Add a new dog and set its foreign key to the friend in question.
+            // 新たに犬を追加して、その外部キーに上げる友達をセット
             primaryKeys.map(friendId => db.pets.add({kind: 'dog', ownerId: friendId})
         );
     });
@@ -336,7 +336,7 @@ birthDay(2).catch(err => console.error(err.stack));
 
 ```
 
-#### Ongoing Transaction
+#### トランザクションの実行
 
 ```js
 function goodFriends() {
@@ -355,7 +355,7 @@ function addComment(friendId, comment) {
 }
 
 function spreadYourLove() {
-    // Make an atomic change:
+    // 変更のアトミック化:
     return db.transaction('rw', db.friends, function* () {
         var goodFriendKeys = yield goodFriends().primaryKeys();
         yield Dexie.Promise.all(
@@ -366,15 +366,14 @@ function spreadYourLove() {
 
 ```
 
-*The above code snippet shows that you can reuse "transactionless" code (function goodFriends() and addComment()) but execute it within a transaction (spreadYourLove()).*
+*上のコードスニペットは「トランザクションなし」のコード(関数 goodFriends() と addComment()) を再利用して、トランザクション内(spreadYourLove())で実行できることを示している。*
 
-Reference: [Dexie.transaction()](Dexie.transaction())
+参照: [Dexie.transaction()](Dexie.transaction())
 
-#### Parent Transaction
+#### 親トランザクション
 
 ```js
-// Make one large atomic change that calls other
-// functions that already use a transaction.
+// すでにトランザクションを使用している他の関数を呼ぶ1つの大きなアトミックな変更にする
 db.transaction('rw', db.friends, db.diary, function*() {
     yield spreadYourLove();
     yield db.diary.log({date: Date.now(), text: "Today I successfully spread my love"});
@@ -383,106 +382,108 @@ db.transaction('rw', db.friends, db.diary, function*() {
 });
 
 ```
-*The above snippet shows that you can also reuse code that is indeed transaction-aware, but encapsulate several such functions in an overall umbrella-transaction.*
+*上のコードスニペットは実際にトランザクションを認識しているコードも再利用でき、そのような複数の関数をまとめて1つのアンブレラトランザクションにカプセル化することもできることを示している*
 
-Reference: [Dexie.transaction()](Dexie.transaction())
+参照: [Dexie.transaction()](Dexie.transaction())
 
-#### Working with Asynchronic APIs
-Dexie.js is an asynchronic API. In synchronic APIs, errors are normally handled using exceptions. This is very convinient because you code on without doing error checking everywhere and instead catch exceptions on a higher level. Asynchronic APIs normally use success- and error events to signal back when operation complete. Since indexedDB uses a combination of exceptions and error events to notify the caller, it is quite cumbersome to code against it using correct error handling - you need both to do try..catch and request.onerror for each and every request. Dexie.js solves this by working with ECMAScript6 compliant [Promises](http://www.html5rocks.com/en/tutorials/es6/promises/) making error handling as easy as it is on a synchronous API with try..catch error handling.
+#### 非同期APIを使う
+Dexie.js は非同期APIである。同期APIではエラーは通常例外を使って処理される。これは非常に便利である。なぜなら、いたるところでエラーをチェックすることなく、より高いレベルで例外をキャッチすれば良いからである。非同期APIでは通常、成功およびエラーイベントを使って、操作が終了した際に通知する。indexedDBは例外とエラーイベントの組み合わせを使って呼び出し元(caller)に通知するので、エラー処理を正しくコーディングすることは非常に面倒である。各々すべてのリクエストに対してtry..catchとrequest.onerrorの両者を行う必要があるからである。Dexie.jsはECMAScript6準拠の[Promises](http://www.html5rocks.com/en/tutorials/es6/promises/) を使うことでこの問題を解決し、エラー処理をtry..catchエラー処理を行う同期APIと同じくらい簡単なものにしている。
 
-#### Working with Promises
-Promise based APIs (such as Dexie.js) will look more like synchronous APIs than event based APIs, but instead of returning the result, it will return an instance of [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise). ECMAScript6 promises has two methods: [then()](Promise.then) and [catch()](Promise.catch). These methods expects a callback to call when the operation succeeds or fails respectively. All asynchronic methods in Dexie returns a Promise instance and this makes the API way more easy to use, as you will see in our examples.
+#### Promisesを使う
+(Dexie.jsのような)PromiseベースのAPIはイベントベースのAPIというより同期APIのように見えるだろう。ただし、結果を返すのではなく[Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise)を返す。ECMAScript6のPromiseは2つのメソッド、[then()](Promise.then) と [catch()](Promise.catch)を持っている。これらのメッソドは各々操作が成功または失敗した際に呼ばれるコールバックを要求する。Dexieの非同期メソッドはすべてPromiseのインスタンスを返す。これにより、プロジェクトに含まれる例で見られるように、APIは使いやすいものになっている。
 
-#### Promise Compatibility
-Dexie Promises are A+ / ES6 compliant and play magically well with other Promise libraries, such as bluebird, Q or native Promise. It can be used in async / await code in Typescript or ES7. However, it is important to stick to only using `Dexie.Promise` while doing operations within a transaction. Otherwise the underlying transaction will commit too early due to a limitation within indexedDB itself. However, the final result of the transaction (final Promise returned by db.transaction()) can be safely mixed with or converted to any other Promise lib.
+#### Promiseの互換性
+DexieのPromisesは A+ / ES6 準拠であり、bluebird や Q、ネイティブPromiseなどの他のPromiseライブラリとも魔法のようにうまく動かすことができる。DexieのPromisesはTypescript やES7のasync / await でも使用することができる。ただし、`Dexie.Promise`はトランザクション内の操作を行う際の使用に留めておくことが重要である。そうでないとindexedDB自体の制限により実行中のトランザクションが意図より早くコミットされることがある。ただし、トランザクションの最終結果（db.transaction()により返される最終的なPromise）は他の任意のPromiseライブラリと安全に混ぜることも、変換することも可能である。
 
-#### Promise-Specific Data
-Dexie Promises supports a pattern similar to [Thread-local storage](http://en.wikipedia.org/wiki/Thread-local_storage) where it is possible to have static properties that is bound to the executing promise and all it's child-promises. This is similar Angular's [zone.js](https://github.com/angular/zone.js/) but only for Promises and without having to modify globals. Dexie.js and it's transaction API heavily depends on it since it enables code to be aware of the currently executing transaction without having to pass transaction objects around. [Promise-Specific Data doc](Promise.PSD).
+#### Promise固有データ
+DexieのPromisesは[スレッド・ローカル・ストレージ](http://en.wikipedia.org/wiki/Thread-local_storage) と同じパターンをサポートしており、実行中のPromiseおよびその子Promiseにバインドされるスタティックプロパティを持つことができる。これはAngularの[zone.js](https://github.com/angular/zone.js/) と同じであるが、対象はPromiseだけであり、globalを変更することはできない。Dexie.jsとそのトランザクションAPIはそれに強く依存している。なぜなら、それによりコードはトランザクションオブジェクトを渡すことなく実行中のトランザクションを知ることができるからである。
+[Promise-Specific Data doc](Promise.PSD)
+supports a pattern similar to  where it is possible to have static properties that is bound to the executing promise and all it's child-promises. This is similar Angular's [zone.js](https://github.com/angular/zone.js/) but only for Promises and without having to modify globals. Dexie.js and it's transaction API heavily depends on it since it enables code to be aware of the currently executing transaction without having to pass transaction objects around. [Promise固有データ](Promise.PSD).
 
-#### Exception Handling
-With Dexie, in contrary to indexedDB, there is one single way to catch exceptions - through the Promise.catch() method. Nowhere do you need to do a standard try..catch(). The reason for this is to not enforce the caller to need to think about several ways of error handling. When you work with transactions, you will also get the benefit of being able to catch all errors in one single place - at the end of the transaction, instead of having to catch() every promise of each database operation. Any uncatuch error (no matter error events, exception or miss-spelled variable in your code) will abort the ongoing [Transaction](Transaction) and trigger its returned [Promise](Promise) to reject, waking up any catch() clause attached to the transaction scope.
+#### 例外処理
+DexieではindexedDBとは異なり、Promise.catch()メソッドという、例外を捉える単一の方法が存在する。標準的なtry..catch()を使用する必要はどこにもない。その理由はcallerに複数のエラー処理の方法を考える必要をなくすことである。トランザクションを使用すると、データベース操作毎にpromiseのcatch()処理をするのではなく、トランザクションの最終地点の一箇所ですべてのエラーを捉えられるという利点もある。任意の未捕捉エラー（エラーイベントであれ、例外であれ、コード中の変数のミススペルであれ）は実行中の[トランザクション](Transaction)をアボートさせ、返り値の[Promise](Promise) のrejectを呼び出し、トランザクションスコープに付与された任意のcatch()節を呼び覚ますことになる。
 
 ```js
 db.transaction('rw', db.friends, function() {
 
     ...
 
-    window.MissSpelledVar.NonExistingVar = 3; // Will fail!
+    window.MissSpelledVar.NonExistingVar = 3; // 失敗する!
 
 }).catch (function (err) {
 
-    // Transaction will abort!
+    // トランザクションはアボート!
     console.error(err);
 
 });
 ```
 
-All transaction promises should either be catched or returned to its caller. If this pattern isn't followed, [Promise.on('error')](Promise.on.error) will trigger. 
+すべてのトランザクションPromiseはcatchされるか、callerに返されるべきである。このパターンに従わない場合は、[Promise.on('error')](Promise.on.error) が発火する。
 
 ```js
 Dexie.Promise.on('error', function (err) {
-    // Catch all uncatched DB-related errors and exceptions
+    // 未捕捉のDB関連のエラーと例外をすべて補足する
     console.error(err);
 });
 ```
 
-#### Catching means Handling!
-If you catch a Promise from a database operation within a transaction, it will be considered to be handled and the transaction will not be aborted. This could be a common pitfall when people catch promises within transactions just to log  it but expecting the transaction to abort. Solution: re-throw the errors that you don't handle!
+#### 補足は処理を意味する!
+トランザクション内でデータベース操作からのPromiseを補足した場合、それは処理されたと考えられ、トランザクションはアボートしない。これは、トランザクションがアボートすることを期待して、ログ出力のためだけにトランザクション内でPromiseを補足する時、一般的な落とし穴になる可能性がある。これを避ける方法は処理しないエラーをre-throwすることである。
 
 ```js
 db.transaction('rw', db.friends, function() {
 
     db.friends.add({id: 1, name: "Foo"}).catch(function(e) {
         console.error("Failed to add Foo friend");
-        throw e; // Rethrow to abort transaction.
+        throw e; // トランザクションをアボートするためにRethrow
     });
 
 })
 ```
 
-#### Working With Transactions
-Whenever you want to do more than a single operation, you simplify your code by using transactions. By working with transactions, you get the following benefits:
-* If modifying database and any error occur - error event or exception of any kind - then transaction will abort and every modification will be rolled back.
-* No need to handle promises if you don't like. Everything is encapsulated in the transaction so you can handle that instead.
-* You may do all write operations synchronically without the need to wait for it to finish before starting the next one. (see the 2nd example code below).
-* Even read-operations can be done the line after a write operations without waiting for write to finish - still your result will include all modifications. This is possible because all operations are queued when there is a pending write operation going on in current transaction.
-* Not a single error will just slip away - you catch all in the final catch() method - both error events and ordinary exceptions of any kind.
+#### トランザクションを使う
+2つ以上の操作を行いたい場合は常にトランザクションを使うことでコードを簡素化できる。トランザクションを使うことにより以下の利点を享受できる。
+* データベースを更新中に何らかのエラー（あらゆる種類のエラーイベントや例外）が発生した場合、トランザクションはアボートし、すべての変更はロールバックされる。
+* したくなければPromiseを処理する必要がまったくない。それを処理できるようにすべてはトランザクションにカプセル化される。
+* 操作はすべて同期的に書くことができ、処理を行う前に前の処理が終わるのを待つ必要がない（以下の2つめのコード例を参照）。
+* write操作後のread操作もwriteの終了を待たずに行うことができる。この場合でも、結果にはすべての変更が含まれる。これが可能なのは、現在のトランザクションで実行する保留中のwrite操作がある場合はすべての操作がキューイングされるからである。
+* どのエラーも見逃されることはない。最終的なcatch()メソッドですべてのエラー（あらゆる種類のエラーイベントと通常の例外の両者）を補足する。
 
-Here is how you enter a transaction block:
+以下はトランザクションブロックの利用法である:
 
 ```js
 db.transaction('rw', db.friends, db.pets, function () {
-    // Any database error event that occur will abort transaction and
-    // be sent to the catch() method below.
-    // The exact same rule if any exception is thrown what so ever.
+    // 発生した任意のデータベースエラーイベントはトランザクションをアボートさせ
+    // 以下のcatch()メソッドに送られる。
+    // 任意の例外が投げられても同じ。
 
     return db.pets.add({name: 'Bamse', kind: 'cat'}).then(function (petId) {
         return db.friends.add({name: 'Kate', age: 89, pets: [petId]});
     });
 
 }).catch(function (error) {
-    // Log or display the error
+    // エラーをログ出力したり表示したり
 
     console.error (error.stack || error);
 
 });
 ```
-Notes:
-* 'friends' and 'pets' are objectStores registered using [Version.stores()](Version.stores()) method.
-* `"rw"` should be replaced with `"r"` if you are just going to do read operations.
-* Also errors from chained database operations within the transaction, or plain exceptions happening in any then() callback of any chained operation will be catched by the transaction's catch() method.
-* It is possible to prohibit the transaction from being aborted if a failing DB operation is catched explicitely:
+注:
+* 'friends' と 'pets' は[Version.stores()](Version.stores())メソッドを使って登録されたobjectStoreである。
+* read操作しかしない場合は、`"rw"` は `"r"` に置き換える。
+* トランザクション内の連続的なデータベース操作で発生するエラーも、一連のthen()コールバックで発生する例外も、トランザクションのcatch()メソッドで補足される。
+* 失敗したDB操作を明示的に補足した場合は、トランザクションがアボートされない場合がある。
 
 ```js
 db.transaction('rw', db.friends, function() {
     db.friends.add({id:1, name:"Fredrik"});
     db.friends.add({id:1, name:"Fredrik"}).catch(function (err) {
-        // Adding same primary key twice will of course fail. But
-        // since we catch this error explicitely, the transaction
-        // wont abort. This makes it possible to continue the
-        // transaction in a handled way. If you still want to abort
-        // the transaction, just do Dexie.currentTransaction.abort(),
-        // throw an exception, or just:
+        // 同じ主キーを2度登録しようとするともちろん失敗する。しかし、
+        // このエラーを明示的に補足しているのでトランザクションはアボートしない。
+        // こうすることでトランザクションを継続させることができる。
+        // トランザクションをアボートさせたい場合は、
+        // Dexie.currentTransaction.abort()を実行するか、例外を投げるか、
+        // 単に次を実行する:
         // return Dexie.Promise.reject(err);
     });
 }).then (function () {
@@ -490,9 +491,9 @@ db.transaction('rw', db.friends, function() {
 });
 ```
 
-When working with transactions, you may query a recent add(), put(), update(), delete() or modify() operation on the next line without waiting for it to finish. The waiting is taken care of by the framework. See the difference below on how that may simplify your code to work with a transaction and not having to call .then() all the time.
+トランザクションを使用している場合は、add(), put(), update(), delete(), modify()操作の対象を次の行で処理を待つことなく問い合わせることができる。待つことはフレームワークで処理されている。トランザクションを使うことで毎回 .then()をコールする必要がなく、いかにコードが簡素化するか、以下のコードの違いを見てもらいたい。
 
-##### Code Example Without Transaction
+##### トランザクションを使用しないコード例
 ```js
 db.friends.add({ name: "Ulla Bella", age: 87, isCloseFriend: 0 }).then(function () {
 
@@ -511,7 +512,7 @@ db.friends.add({ name: "Ulla Bella", age: 87, isCloseFriend: 0 }).then(function 
 })
 ```
 
-##### Same Code Example With Transaction
+##### トランザクションを使用したコード例
 ```js
 db.transaction("rw", db.friends, function () {
 
@@ -528,25 +529,25 @@ db.transaction("rw", db.friends, function () {
 });
 ```
 
-The sample above shows that there's no need to wait for the add() operations to finish when working within the same transaction.
+上の例では、同一のトランザクション内ではadd()操作を待つ必要が無いことを示している。
 
-#### The Auto-Commit Behavior of IndexedDB Transactions
+#### IndexedDBのトランザクションが持つ自動コミット
 
-IndexedDB will commit a transaction as soon as it isn't used within a tick. This means that you MUST NOT call any other async API (at least not wait for it to finish) within a transaction scope. If you do, you will get a TransactionInactiveError thrown at you as soon as you try to continue using the transaction. This cannot be worked around by encapsulating the call with Dexie.Promise since it is a behaviour of IndexedDB.
+IndexedDBはtick内で使用されなくなるや否やトランザクションをコミットする。これはトランザクションスコープ内では他の非同期APIを呼んではいけない（少なくともそれの終了を待っていいけない）ことを意味する。それをするとトランザクションの使用を継続しよとするや否やTransactionInactiveErrorが投げられることになる。これはIndexedDBのふるまいなのでDexie.Promiseでコールをカプセル化しても回避することはできない。
 
-#### Nested IndexedDB Transactions
+#### 入れ子のIndexedDBトランザクション
 
-Since version 0.9.8, Dexie supports nested transactions:
+バージョン0.9.8以降, Dexieは入れ子のトランザクションサポートした。
 
 ```js
 db.transaction('rw', db.friends, db.pets, function () {
-    // MAIN transaction block
+    // メイントランザクションブロック
     db.transaction('rw', db.pets, function () {
-       // SUB transaction block
+       // サブトランザクションブロック
     });
 });
 ```
 
-The power with nested transactions is that functions that use a transaction can be reused by higher-level code that surrounds all of its calls into a bigger transaction.
+入れ子のトランザクションが持つ能力は、トランザクションを使用する関数が、そのすべてのコールをより大きなトランザクションに包み込むより高レベルなコードにより再利用できることである。
 
-See also [Dexie.transaction()](Dexie.transaction()) for more information on how to use transactions.
+より詳細なトランザクションの使用法については[Dexie.transaction()](Dexie.transaction())も参照されたい。

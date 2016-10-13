@@ -1,23 +1,23 @@
-Dexie is written in ES6 and distributed in the UMD format. It can be consumed either as a plain script tag, required as a CJS, AMD or ES6 module.
+DexieはES6で書かれており、UMDフォーマットで配布されている。普通のscriptタグで使用することも、CJSやAMD、ES6のモジュールとしてrequireすることもできる。
 
-Vanilla scripts are nice when testing out something. But a module-based approach is better in the long term and package manager helps you keep track of your dependencies. There are lots of combinations of package- and module systems to choose from. For web apps, `npm + webpack` works perfectly well so let's start with that alternative.
+普通のスクリプトは何かをテストするにはふさわしい。しかし、長期的にはモジュールベースのアプローチの方が望ましい。依存パッケージの追跡にはパッケージマネージャが助けになるだろう。パッケージシステムとモジュールシステムの組み合わせの選択肢は数多く存在する。ウェブアプリケーションでは`npm + webpack`で完璧にうまくいくので、この組み合わせでスタートしよう。
 
-### NPM and webpack
+### NPM と webpack
 
-With NPM you keep track of versions and dependencies for your app. It's also a perfect platform to use when using commonjs modules and webpack.
+通常NPMを使ってアプリケーションのバージョンや依存を追跡する。NPMはcommonjsモジュールとwebpackを使用する際の完璧なプラットフォームでもある。
 
-Assuming you've already installed nodejs that bundles `npm` with it. Start by initing your new npm package. CD to a brand new dir and do:
+`npm`をバンドルしているNode.jsはすでにインストール済みであると仮定する。新たなnpmパッケージの初期化から始める。新たなディレクトリに`cd`して以下を実行する。
 
 ```
 mkdir hello-dexie
 cd hello-dexie
 npm init
-# Just press enter on all questions to generate your package.json
+# package.jsonを生成するためにすべての質問に単にenterを押下する
 npm install dexie --save
 npm install webpack -g
 ```
 
-Write your javascript file (index.js or whatever) that uses dexie:
+Dexieを使用するjavascriptファイル（index.jsなど何でも）を書く。
 
 index.js
 ```js
@@ -27,23 +27,23 @@ db.version(1).stores({
     tasks: '++id,date,description,done'
 });
 
-// Don't be confused over Dexie.spawn() and yield here. It's not required for using Dexie,
-// but it really simplifies the code. If you're a Promise Ninja, use vanilla promise
-// style instead.
+// ここではDexie.spawn()やyieldに戸惑ってはならない。これらはDexieの使用には
+// 必要ないが、コードを簡素化するために使用している。Promiseに精通している場合は、
+// 代わりに普通のPromiseスタイルを使われたい。
 Dexie.spawn(function*() {
     var id = yield db.tasks.put({date: Date.now(), description: 'Test Dexie', done: 0});
     console.log("Got id " + id);
-    // Now lets add a bunch of tasks
+    // 次に一連のタスクを追加しよう
     yield db.tasks.bulkPut([
         {date: Date.now(), description: 'Test Dexie bulkPut()', done: 1},
         {date: Date.now(), description: 'Finish testing Dexie bulkPut()', done: 1}
     ]);
-    // Ok, so let's query it
-    
+    // Ok, では問い合わせよう
+
     var tasks = yield db.tasks.where('done').above(0).toArray();
     console.log("Completed tasks: " + JSON.stringify(tasks, 0, 2));
 
-    // Ok, so let's complete the 'Test Dexie' task.
+    // Ok, では 'Test Dexie'タスクを完了させよう
     yield db.tasks
         .where('description')
         .startsWithIgnoreCase('test dexi')
@@ -52,7 +52,7 @@ Dexie.spawn(function*() {
     console.log ("All tasks should be completed now.");
     console.log ("Now let's delete all old tasks:");
 
-    // And let's remove all old tasks:
+    // 次に、古いタスクをすべて削除しよう
     yield db.tasks
         .where('date')
         .below(Date.now())
@@ -64,9 +64,9 @@ Dexie.spawn(function*() {
     console.error ("Uh oh! " + err.stack);
 });
 ```
-*This script uses Dexie.spawn() and yield. You need a modern browser to open it. Note that Dexie does not require using the yield keyword, but it simplifies your code a lot if you do. Read more about this on [Simplify with yield](https://github.com/dfahlander/Dexie.js/wiki/Simplify-with-yield).*
+*このコードでは Dexie.spawn() と yield を使っている。これを読み込むにはモダンブラウザが必要である。Dexieはyieldキーワードを使用する必要はないことに注意されたい。ただし、使用するとコードを大幅に簡素化できる。この詳細については[yieldによる簡素化](https://github.com/dfahlander/Dexie.js/wiki/Simplify-with-yield)を読まれたい。*
 
-Now, create a HTML page:
+次に、HTMLページを作成する。
 
 index.html
 ```html
@@ -80,23 +80,23 @@ index.html
 </html>
 ```
 
-As you can see, the page just includes a file called bundle.js. That is the file that webpack will generate when doing the following command:
+見た通り、ページは bundle.js というファイルを読み込んでいるだけである。これは次のコマンドを実行することによりwebpackが生成したファイルである。
 
 ```
 webpack ./index.js bundle.js
 ```
 
-Now your done to open your web page in a browser. If you're on the Edge browser, you cant just open the page from your file system because it would block indexedDB. You could use the nice module `http-server` to start a local web server and access it from there.
+さて、ブラウザでこのウェブページを開いてみる。Edgeブラウザーを使用している場合は、ファイルシステム上にあるページを開くことはできない。EdgeはidexedDBをブロックするからである。素晴らしいモジュール `http-server`を使えばローカルWebサーバを立ち上げ、そこからアクセスできるだろう。
 
 ```
 npm install -g http-server
 http-server .
 ```
-Now start a browser towards [http://localhost:8080/](http://localhost:8080/) and press F12 to view the console log output.
+ブラウザで[http://localhost:8080/](http://localhost:8080/)にアクセスし、F12を押下してコンソールログ出力を見よ。
 
-Done.
+これで完了.
 
-### NPM and rollup
+### NPM と rollup
 
 main.js:
 ```js
@@ -126,38 +126,38 @@ index.html
 </html>
 ```
 
-Shell:
+シェルにおいて:
 ```
 npm install dexie --save
 npm install rollup -g
 rollup main.js -o bundle.js
 ```
 
-The es6 version is located on https://npmcdn.com/dexie@latest/src/Dexie.js but rollup will read the jsnext:main attribute in package.json, so it's enough to just import 'dexie'.
+ES6バージョンは https://npmcdn.com/dexie@latest/src/Dexie.js にある。ただし、rollupはpackage.json中のjsnext:mainを読み込むので、'dexie'をインポートするだけで十分である。
 
 
 ### Bower
 
-Dexie can also be installed via bower.
+DexieはBower経由でもインストールできる。
 
 ```
 bower install dexie --save
 ```
 
-It will show up in bower_components. You'll have to configure requirejs accordningly, see requirejs below.
+Dexieはbower_componentsに置かれる。requirejsを適切に設定しなければならない。次のrequirejsを参照されたい。
 
 ### requirejs
 
-requirejs doesn't find modules with tha magic that goes with npm and webpack. So you have to update your require config accordningly:
+requirejsは、npmやwebpackが行うようなマジックでモジュールを見つけることはない。したがって、requireの設定を適切に修正する必要がある。
 
 ```js
 require.config({
     paths: {
-        "dexie": "node_modules/dexie/dist/dexie" // or the bower location, or simply https://npmcdn.com/dexie/dist/dexie
+        "dexie": "node_modules/dexie/dist/dexie" // または Bowerの配置先、または、単に https://npmcdn.com/dexie/dist/dexie
     }
 });
 
-// And to consume it:
+// そして使用する:
 requirejs(['dexie'], function (Dexie) {
     var db = new Dexie('dbname');
     ...
@@ -166,7 +166,7 @@ requirejs(['dexie'], function (Dexie) {
 
 ### systemjs
 
-System.js is also not that magic as npm and webpack. You need to configure both its location and its module type. Here's how to do that:
+System.js もnpmやwebpackのようなマジックは持たない。その配置場所とモジュールタイプを設定する必要がある。以下にその方法を示す。
 
 ```
 npm install dexie --save
@@ -180,19 +180,19 @@ System.config({
         'dexie': 'node_modules/dexie/dist/dexie.js'
     },
     packages: {
-        'dexie': { format: 'amd' } // or 'cjs'
+        'dexie': { format: 'amd' } // または 'cjs'
     }
 });
 ```
 
 ### Typescript
 
-With typescript and npm, it's super-easy. Just make sure to:
+Typescriptとnpmを使う場合は超簡単である。以下を確認するだけである。
 
-* Use npm to install dexie `npm install dexie --save`
-* Make sure tsconfig has `{ moduleResolution: 'node' }`
+* npmを使ってDexieをインストールする `npm install dexie --save`
+* tsconfigに `{ moduleResolution: 'node' }` を含める
 
-In your code, import dexie and subclass it:
+コードでは、Dexieをインポートして、そのサブクラスを定義する。
 
 ```ts
 // Import Dexie
@@ -216,31 +216,31 @@ interface IContact {
     last: string
 }
 
-// Instantiate it
+// インスタンス化する
 var db = new MyDatabase('myDb');
 
-// Open it
+// 開く
 db.open().catch(err => {
     console.error(`Open failed: ${err.stack}`);
 });
 
 ```
-That's it! Typings are delivered with the package. **DON'T**:use tsd or typings to add dexie's type definitions. They are bundled with the lib and pointed out via package.json's `typings` property.
+これだけ。Typingsはパッケージと共に配布されている。Dexieの型定義を追加するのにtsdまたはtypingsを使用**してはならない**。それらはライブラリにバンドルされており、package.jsonの`typings`プロパティで指定されている。
 
-See also [Dexie Typescript Tutorial](Typescript)
+[Dexie Typescript チュートリアル](Typescript)も参照されたい。
 
-### Next steps
+### 次のステップ
 
-#### [Architectural Overview](https://github.com/dfahlander/Dexie.js/wiki/Design)
+#### [アーキテクチャ概要](Design)
 
-or
+または
 
-#### [Look at some samples](https://github.com/dfahlander/Dexie.js/wiki/Samples)
+#### [サンプルを見る](Samples)
 
-or
+または
 
-#### [Migrating existing DB to Dexie](Migrating-existing-DB-to-Dexie)
+#### [既存のDBをDexieに移行する](Migrating-existing-DB-to-Dexie)
 
-or
+または
 
-#### [Back to Tutorial](https://github.com/dfahlander/Dexie.js/wiki/Tutorial)
+#### [チュートリアルに戻る](Tutorial)

@@ -1,19 +1,19 @@
-Dexie.js can be consumed as a module. But let's skip that for now and just show the simplest possible setup. You will just need a text editor and a web browser.
+Dexie.jsはモジュールとして使用できる。しかし、今はそれは置いておいて最も簡単なセットアップ法を示す。必要なものはテキストエディターとウェブブラウザだけである。
 
-### Quick Start
+### 手早く始める方法
 
-1. Copy this code to and save as 'whatever.html'
-    
+1. 次のコードをコピーして 'whatever.html' として保存する。
+
     ```html
     <!doctype html>
     <html>
         <head>
-            <!-- Include Dexie -->
+            <!-- Dexie を読み込む -->
             <script src="https://unpkg.com/dexie@latest/dist/dexie.js"></script>
 
             <script>
                 //
-                // Define your database
+                // データベーすを定義する
                 //
                 var db = new Dexie("friend_database");
                 db.version(1).stores({
@@ -21,30 +21,29 @@ Dexie.js can be consumed as a module. But let's skip that for now and just show 
                 });
 
                 //
-                // Open it
+                // データベーすをオープンする
                 //
                 db.open().catch(function (e) {
                     alert ("Open failed: " + e);
                 });
 
                 //
-                // Put some data into it
+                // データを追加する
                 //
                 db.friends.put({name: "Nicolas", shoeSize: 8}).then (function(){
                     //
-                    // Then when data is stored, read from it
+                    // データが格納されたら、それを読みこむ
                     //
                     return db.friends.get('Nicolas');
                 }).then(function (friend) {
                     //
-                    // Display the result
+                    // 結果を表示する
                     //
                     alert ("Nicolas has shoe size " + friend.shoeSize);
                 }).catch(function(error) {
                    //
-                   // Finally don't forget to catch any error
-                   // that could have happened anywhere in the
-                   // code blocks above.
+                   // 最後に上のコードブロックの何処かで発生するかもしれない
+                   // エラーを補足することを忘れないこと。
                    //
                    alert ("Ooops: " + error);
                 });
@@ -52,27 +51,26 @@ Dexie.js can be consumed as a module. But let's skip that for now and just show 
         </head>
     </html>
     ```
-2. Open the file in Chrome, Opera or Firefox. *If you need to test on IE, Edge or Safari, make sure to serve the page over http or https*
+2. Open the file in ChromeやOpera、Firefoxで保存したファイルを開く。*IEまたはEdge、Safariでテストする必要がある場合は、必ずファイルをhttpまたはhttpsを通じて提供する。*
 
-3. You should see an alert box pops up saying `Nicolas has shoe size 8`.
+3. `Nicolas has shoe size 8`と表示されたアラートボックスが現れるはずである。
 
-4. Play with this file. Change some code and see what happens.
+4. このフィアルを使って、コードを変更して何がおきるか確認せよ。
 
 
 
-### Next steps
+### 次のステップ
 
-#### [Consuming dexie as a module](consuming dexie as a module)
+#### [Dexieをモジュールとして使用する](Consuming-dexie-as-a-module)
 
-or
+または
 
-#### [Look at some other cool samples](https://github.com/dfahlander/Dexie.js/wiki/Samples)
+#### [他の素晴らしいサンプルを見る](Samples)
 
-or
+または
 
-#### [Migrating existing DB to Dexie](Migrating-existing-DB-to-Dexie)
+#### [既存のDBをDexieに移行する](Migrating-existing-DB-to-Dexie)
 
-or
+または
 
-#### [Back to Tutorial](https://github.com/dfahlander/Dexie.js/wiki/Tutorial)
-
+#### [チュートリアルに戻る](Tutorial)

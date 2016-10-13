@@ -1,58 +1,57 @@
-#### TODO list (by [Matt Andrews](https://mattandre.ws))
+#### TODOリスト (by [Matt Andrews](https://mattandre.ws))
 
- * [Source](https://github.com/matthew-andrews/offline-todo-dexie/blob/gh-pages/application.js)
- * [Run in browser](https://rawgit.com/matthew-andrews/offline-todo-dexie/gh-pages/index.html)
+ * [ソース](https://github.com/matthew-andrews/offline-todo-dexie/blob/gh-pages/application.js)
+ * [ブラウザで実行](https://rawgit.com/matthew-andrews/offline-todo-dexie/gh-pages/index.html)
 
-#### Simple Demo from [Codeproject](http://www.codeproject.com/Articles/744986/How-to-do-some-magic-with-indexedDB) and [Mozilla Hacks](https://hacks.mozilla.org/2014/06/breaking-the-borders-of-indexeddb/) Articles:
+#### [Codeproject](http://www.codeproject.com/Articles/744986/How-to-do-some-magic-with-indexedDB) と [Mozilla Hacks](https://hacks.mozilla.org/2014/06/breaking-the-borders-of-indexeddb/) 記事によるシンプルなデモ:
 
- * [Source](https://github.com/dfahlander/Dexie.js/blob/master/samples/codeproject-article/DexieAlgorithmsSamples.html)
- * [Run in browser](https://rawgit.com/dfahlander/Dexie.js/releases/samples/codeproject-article/DexieAlgorithmsSamples.html)
+ * [ソース](https://github.com/dfahlander/Dexie.js/blob/master/samples/codeproject-article/DexieAlgorithmsSamples.html)
+ * [ブラウザで実行](https://rawgit.com/dfahlander/Dexie.js/releases/samples/codeproject-article/DexieAlgorithmsSamples.html)
 
-#### Dexie with Electron
+#### ElectronでDexieを使う
 
-* [Minimal Electron App](https://github.com/dfahlander/Dexie.js/tree/master/samples/electron)
+* [最小のElectronアプリ](https://github.com/dfahlander/Dexie.js/tree/master/samples/electron)
 
-#### Populate From Ajax
+#### Ajaxを使ったデータ投入
 
- * [Source](Dexie.on.populate#ajax-populate-sample)
- * [Run in browser] (https://rawgit.com/dfahlander/Dexie.js/releases/samples/ajax-populate/populateFromAjaxCall.html)
+ * [ソース](Dexie.on.populate#ajax-populate-sample)
+ * [ブラウザで実行] (https://rawgit.com/dfahlander/Dexie.js/releases/samples/ajax-populate/populateFromAjaxCall.html)
 
-#### Open Existing Databases
+#### 既存のデータベーすを開く
 
- * [Source](https://github.com/dfahlander/Dexie.js/blob/master/samples/open-existing-db/dump-databases.html)
- * [Run in browser](https://rawgit.com/dfahlander/Dexie.js/releases/samples/open-existing-db/dump-databases.html)
+ * [ソース](https://github.com/dfahlander/Dexie.js/blob/master/samples/open-existing-db/dump-databases.html)
+ * [ブラウザで実行](https://rawgit.com/dfahlander/Dexie.js/releases/samples/open-existing-db/dump-databases.html)
 
-#### Full Text Search
+#### 全文検索
 
- * [Source](https://github.com/dfahlander/Dexie.js/blob/master/samples/full-text-search/FullTextSearch.js)
- * [Using lunr](https://gist.github.com/nolanlawson/6f69f4a573c1da862e92)
- * [Finding documents containing multiple words](https://github.com/dfahlander/Dexie.js/issues/281)
+ * [ソース](https://github.com/dfahlander/Dexie.js/blob/master/samples/full-text-search/FullTextSearch.js)
+ * [lunr.jsを使用する](https://gist.github.com/nolanlawson/6f69f4a573c1da862e92)
+ * [複数のワードを含むドキュメントを探す](https://github.com/dfahlander/Dexie.js/issues/281)
 
-#### Full Text Search (IE compatible)
+#### 全文検索（IE互換）
 
- * [Source](https://github.com/dfahlander/Dexie.js/blob/master/samples/full-text-search/FullTextSearch2.js)
+ * [ソース](https://github.com/dfahlander/Dexie.js/blob/master/samples/full-text-search/FullTextSearch2.js)
 
-#### Using Dexie with Typescript
- * [Source](https://github.com/dfahlander/Dexie.js/tree/master/samples/typescript)
- * [Tutorial about Dexie with Typescript](Typescript)
+#### TypescriptでDexieを使用する
+ * [ソース](https://github.com/dfahlander/Dexie.js/tree/master/samples/typescript)
+ * [TypescriptでDexieを使用するチュートリアル](Typescript)
 
-#### Including Dexie as an AMD module
- * [Source](https://github.com/dfahlander/Dexie.js/tree/master/samples/requirejs)
- * [See it in action](https://rawgit.com/dfahlander/Dexie.js/master/samples/requirejs/app.html)
+#### AMDモジュールとしてDexieを読み込む
+ * [ソース](https://github.com/dfahlander/Dexie.js/tree/master/samples/requirejs)
+ * [稼働例を見る](https://rawgit.com/dfahlander/Dexie.js/master/samples/requirejs/app.html)
 
-#### Including Dexie with Browserify
- * [Source](https://github.com/dfahlander/Dexie.js/tree/master/samples/browserify)
+#### BrowserifyでDexieを読み込む
+ * [ソース](https://github.com/dfahlander/Dexie.js/tree/master/samples/browserify)
 
-#### Great simplification using ES6 yield
- * [Simplify with yield](Simplify-with-yield)
+#### ES6のyieldの使用による大幅な簡素化
+ * [yieldによる簡素化](Simplify-with-yield)
  * [Fiddle](https://jsfiddle.net/dfahlander/b7axqyjw/)
- * [Examples](https://github.com/dfahlander/Dexie.js/blob/master/test/tests-yield.js)
+ * [例](https://github.com/dfahlander/Dexie.js/blob/master/test/tests-yield.js)
 
-#### Various jsfiddles
+#### jsfiddle上のさまざまなサンプル
  * Dexie Fiddle: https://jsfiddle.net/dfahlander/3tf5r0cu/
- * Dexie with yield: https://jsfiddle.net/dfahlander/b7axqyjw/
- * Sample from wiki: https://jsfiddle.net/dfahlander/qmr9L6L8/
- * Open existing DB: https://jsfiddle.net/dfahlander/b8Levamm/
- * Storing Binary Data: https://jsfiddle.net/dfahlander/kgsbbhca/
- * Preserving custom types using [typeson](https://www.npmjs.com/package/typeson): https://jsfiddle.net/dfahlander/qacL14tu/
-
+ * yieldを使ったDexie: https://jsfiddle.net/dfahlander/b7axqyjw/
+ * wikiからのサンプル: https://jsfiddle.net/dfahlander/qmr9L6L8/
+ * 既存のDBを開く: https://jsfiddle.net/dfahlander/b8Levamm/
+ * バイナリデータを保管する: https://jsfiddle.net/dfahlander/kgsbbhca/
+ * [typeson](https://www.npmjs.com/package/typeson)を使ったカスタムタイプの保存: https://jsfiddle.net/dfahlander/qacL14tu/

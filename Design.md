@@ -1,35 +1,35 @@
-### The Dexie Class
+### Dexieクラス
 
-Dexie is both a class and a namespace. An instance of Dexie will represent a database connection. As namespace, it is used as an export area for functions, utilities, and classes. In a simple HTML browser environment this means that including "Dexie.js" will only add one property to window: window.Dexie. If you are utilizing a module environment like webpack or require.js, Dexie will be what you get when requiring it. Here's an example how to use Dexie once you've included it:
+Dexieはクラスであり、名前空間でもある。Dexieのインスタンスはデータベースコネクションを表す。名前空間としてのDexieは関数やユーティリティ、クラスのエクスポートエリアとして使用される。単なるHTMLブラウザ環境ではこれは、"Dexie.js" を読み込むことはwindowにひとつのプロパティ、window.Dexieを追加するだけであることを意味する。webpackやrequire.jsなどのモジュール環境を利用している場合は、Dexieはそれをrequireした時に得られるものである。以下はincludeした後、どのようにDexieを使用するかを示す例である。
 
 ```js
-    // Create your instance
-    var db = new Dexie("MyDatabase"); 
+    // インスタンスを作成
+    var db = new Dexie("MyDatabase");
 
-    // Define your schema
+    // スキーマを定義
     db.version(1).stores({
         myObjectStore1: "primaryKey, index1, index2, ...",
         myObjectStore2: "primaryKey, index1, index2, ...",
         ...
     });
 
-    // Open the database
+    // データベースをオープン
     db.open().catch(function (e) {
         console.error("Open failed: " + e);
     });
 ```
 
-Dexie, as its backend indexedDB implementation, is an asynchronous database, meaning that any operation that requires a result won't be returned directly. Instead all such operations will return a [Promise](http://www.html5rocks.com/en/tutorials/es6/promises/).
+Dexieは、そのバックエンドであるindexedDB実装同様、非同期データベースである。これは結果を要求する操作はすべて、結果が直接帰らないことを意味する。そのような操作のすべては代わりに[Promise](http://www.html5rocks.com/en/tutorials/es6/promises/)を返す。
 
-Dexie also supports queuing operations, meaning you can start using the database directly after db.open() has been called even if open() has not finished yet. In case open() fails, queued operations will immediately fail with the error event from the open request. This means that you don't need to do catch() on db.open() since the error will be caught by any request towards the database.
+Dexieは待ち行列操作もサポートしている。これは、db.open()をコールした後は、たとえまだopen()が終了していなくても、すぐにデータベースの使用を開始できることを意味する。open()が失敗した場合は、エンキューされた操作は直ちに失敗し、openリクエストからのエラーイベントが発火される。これは、db.open()についてはcatch()する必要が無いことを意味する。エラーはデータベースに向けた任意のリクエストにより補足されるからである。
 
-### The Table Classes
+### Tableクラス
 
-[Table](Table) and its subclass [WriteableTable](WriteableTable) represents an object store. Table instances can be transactional or non-transactional. On your Dexie instance you will have direct access to non-transactional instances of WriteableTable for each object store you have [defined in your schema](Version.stores()).
+[Table](Table) とそのサブクラス [WriteableTable](WriteableTable) はオブジェクトストアを表現する。Tableインスタンスはトランザクション状態にも非トランザクション状態にもすることができる。Dexieインスタンス上で、[スキーマ定義した](Version.stores())オブジェクトストア毎のWriteableTableの非トランザクション状態のインスタンスに対して直接アクセスできる。
 
 ```js
     var db = new Dexie("FriendsAndPetsDB");
-    
+
     db.version(1).stores({
         friends: "++id,name,isCloseFriend",
         pets: "++id,name,kind"
@@ -39,70 +39,70 @@ Dexie also supports queuing operations, meaning you can start using the database
     db.pets.add({name: "Josephina", kind: "dog", fur: "too long right now"});
 ```
 
-_Note: `++id` (or `id++`) on the primary key means that it will be auto-incremented_
-_Note2: You only need to specify properties that you wish to index. The object store will allow any properties on your stored objects but you can only query them by indexed properties_
+_注: 主キーにおける`++id` (または `id++`) は自動加算されることを意味する。_
+_注2: プロパティの指定はインデックスを貼りたいものだけが必要である。オブジェクトストアは格納するオブジェクトのあらゆるプロパティを許容するが、索引化されたプロパティでしかオブジェクトの問い合わせはできない。_
 
-As you can see, `db.friends` and `db.pets` are instances of [WriteableTable](WriteableTable) that you can operate on directly.
+コードからわかるように、`db.friends` と `db.pets` は、[WriteableTable](WriteableTable)のインスタンスであり、直接操作可能である。
 
-[Table](Table) and [WriteableTable](WriteableTable) are the entry points for doing all operations to your object stores, such as querying, adding, putting, deleting, clearing and modifying your data.
+[Table](Table) と [WriteableTable](WriteableTable) はオブジェクトストアに対する、データの問い合わせ、追加、置換、削除、クリア、変更など、すべての操作を行うエントリポイントである。
 
-If you are using Visual Studio 2013 or 2015, you'll get marvelous code completion when using Dexie because Visual Studio will run the code in background and detect everything that Dexie puts on its api. You can see some benefits of coding if you start to type:
+Visual Studio 2013または2015を使っている場合は、Dexieを使う際に素晴らしいコード補完機能が得られる。Visual Studioはバックグラウンドでコードを実行し、DexieがAPIに追加したあらゆるものを検知するからである。入力を開始した場合のコーディング上の利点は次をクリックすると見ることができる。
 
-![Code completion in VS2012 IDE](https://dl.dropboxusercontent.com/u/8907080/dexie/codecompletion1.png)
+![VS2012 IDEにおけるコード補完](https://dl.dropboxusercontent.com/u/8907080/dexie/codecompletion1.png)
 
-And when typing ahead to friends, the IDE will guide you further:
+また、firendsの先を入力する際には IDE は次のようにガイドする。
 
-![Code completion in VS2012 IDE](https://dl.dropboxusercontent.com/u/8907080/dexie/codecompletion2.png)
+![VS2012 IDEにおけるコード補完](https://dl.dropboxusercontent.com/u/8907080/dexie/codecompletion2.png)
 
-This also goes for Promise callbacks where your IDE will know the type of your input arguments to your callbacks.
+IDEがコールバックの入力引数の型を知っている場合は、この補完はPromiseコールバックにも及ぶ。
 
-If you're using webstorm, vscode, sublime or atom, you won't get this superb code completion unless you are coding typescript :(. Hope to improve this with using jsdoc in the dexie soure in a future version. Code completion makes you code faster and better, so I'm eager to fix it. Pull request anyone ;)
+WebStormやVSCode、Sublime Text、Atomを使っている場合は、この素晴らしいコード補完は、Typescriptで書いていない限り得ることはできない。将来のバージョンではDexieのソースコードにおいてJSDocを使うことによりこれを改善したいと考えている。コード補完はコードをより早く、より良いものにするので実現したと思っている。だれかプルリクエストして欲しい。
 
-### Transactions
+### トランザクション
 
-Whenever you are going to do more than a single operation on your database in a sequence, you would normally use a transaction. [Transaction](Transaction) represents a full [ACID](http://en.wikipedia.org/wiki/ACID) transaction. When working with transactions you get the following benefits:
+一連の処理においてデータベースに対して複数の操作を行おうとする場合は常に、通常はトランザクションを使うことになる。[トランザクション](Transaction)は完全な[ACID](http://en.wikipedia.org/wiki/ACID)トランザクションを表現する。トランザクションを使うと次の利点が得られる。
 
-* If modifying database and any error occur, every modification will be rolled back.
-* You may do all write operations synchronously without the need to wait for it to finish before starting the next one.
-* You may catch any error event or exception of any kind in one single catch() method of the transaction, making sure no exception what so ever will make your app just stall. Even "runtime" exceptions like the use of a misspelled variable will be caught even if it happens in the _callback of a callback_ of your transaction callback...
-* Remember that a browser can close down at any moment. Think about what would happen if the user closes the browser somewhere between your operations. Would that lead to an invalid state? If so, use a transaction - that will make its operations abort if browser is closed between operations.
+* データベーすを変更する際、どんなエラーが発生してもすべての変更はロークバックされる。
+* すべてのwrite操作を同期的に行うことができる。すなわち、1つの操作の終了を待つことなく次の処理を開始することができる。
+* あらゆるエラーイベントやどんな種類の例外もトランザクションのcatch()メソッド一つで補足できる。そのため、どんなものであれ例外がアプリケーションをストールさせることはない。たとえミススペルの変数名の使用などの"実行時"例外であっても、またそれがトランザクションコールバックの_コールバックのコールバック_で起きたとしても補足される。
+* ブラウザはいつでも閉じることができることを思い出されたい。操作の途中のどこかでユーザがブラウザを閉じると何がおきるか考えてみよ。不正な状態になるだろうか。もしそうなら、トランザクションを使用しなさい。トランザクションは操作の途中にブラウザが閉じられたらすべての操作をアボートさせるからだ。
 
-Here is how you enter a transaction block:
+以下はどのようにトランザクションブロックに入るかを示したものである。
 
 ```js
     db.transaction("rw", db.friends, db.pets, function() {
-        // Any database error event that occur will abort transaction and be sent to
-        // the catch() method below.
-        // The exact same rule if any exception is thrown whatsoever.
+        // どんなデータベースエラーイベントが発生してもトランザクションをアボートさせ、
+        // 次のcatch()メソッドに送られる。
+        // どんな例外が投げられてもまったく同じ規則が適用される。
     }).catch(function (error) {
-        // Log or display the error
+        // エラーをログ出力または表示
     });
 ```
 
-Notes:
-* 'friends' and 'pets' are objectStores registered using the [version()](Dexie.version()) method.
-* Replace `"rw"` with `"r"` if you are just going to read from the stores.
-* Also errors occurring in nested callbacks in the block will be catched by the catch() method.
-* It is also possible to prohibit the transaction from being aborted by [catching](Promise#catch) specific errors. (See [Dexie.transaction()](Dexie.transaction()) ).
+注:
+* 'friends' と 'pets' は[version()](Dexie.version()) メソッドを使って登録されたobjectStoreである。
+* ストアに対しread操作しかしない場合は、`"rw"` は `"r"` に置き換える。
+* ブロック中のネストしたコールバック内で発生したエラーもcatch()メソッドで補足される。
+* 特定のエラーを[catchする](Promise#catch)ことによりトランザクションをアボートさせないことも可能である。([Dexie.transaction()](Dexie.transaction()) を参照).
 
-#### Transaction Lifetime
+#### トランザクションのライフタイム
 
-IndexedDB transactions are short-lived. Remember that! :) A transaction is auto-committed once you do not do anything with it within a javascript tick. So, if you do `setTimeout(cb, 0)` anywhere, don't expect your transaction to live! The only way of keeping a transaction alive between ticks is to perform a database operation on it. Then it will live until that operation fails (catch()) or succeeds (then()). You can then do another operation to keep it alive some more time, etc. However, keeping a transaction alive like that is not a good coding practice. There might be situations where you would interact with an ajax server and wish to keep the transaction alive between the ajax calls. In that situation, it is better to emulate atomicity differently than in a transaction because keeping a transaction alive will block the database.
+IndexedDBトランザクションの寿命は短い。これを覚えておくこと。トランザクションはjavascriptのtick内でトランザクションを使って何もしないと直ちに自動コミットされる。したがって、どこかで`setTimeout(cb, 0)`を実行している場合は、トランザクションが生きていると期待しては行けない。tick間でトランザクションが生き続けるようにする唯一の方法はトランザクション上でデータベース操作を行うことである。そうすればその操作が失敗する（catch())か、成功する（then())までトランザクションは生きている。そして、次の操作を行うことでもうしばらく行き続けさせことができる。しかし、そのようなトランザクションの継続はコーディングプラクティスとしては良いものではない。ajaxサーバに接続してajaxコール間でトランザクションを保持したい状況があるかもしれない。そのような状況では、トランザクション内とは異なるアトミック性をエミュレートした方が良い。トランザクションが生きているとデータベーすをブロックするからである。
 
-There is no commit() method on transactions, because it is not needed since it will auto-commit if no errors occur. You can abort() it however.
+トランザクションにはcommit()メソッドは存在しない。エラーが発生しないと自動的にコミットするので必要ないからである。ただし、トランザクションをabort()することは可能である。
 
-### Database Versioning
+### データベースのバージョニング
 
-Thanks to the backend architecture of indexedDB, database versioning is essential when working with indexedDB. With Dexie, you get an even easier upgrading framework built upon the indexedDB framework.
+indexedDBのバックエンド機構のおかげで、indexedDBを使用する際のデータベースのバージョニングは基本的なものである。Dexieを使うと、indexedDBフレームワークの上に構築したさらに簡単な更新フレームワークを得ることができる。
 
-Lets say you initially have the following database schema:
+最初に次のようなデータベーススキーマがあったとする。
 
 ```js
     var db = new Dexie("FriendsDB");
     db.version(1).stores({friends: "++id,name"});
 ```
 
-This schema only specifies a primary key "id" that is auto-incremented, and an index on the property "name". Your app may store other properties as well, such as `phone`, `email` etc but it will not be indexed:
+このスキーマは自動加算される主キー "id" とプロパティ "name" にインデックスを作成することを指定しているだけである。アプリケーションでは`phone`や`email`など他のプロパティも保存できるが、インデックスは作成されない。
 
 ```js
     db.friends.put({
@@ -113,23 +113,24 @@ This schema only specifies a primary key "id" that is auto-incremented, and an i
     });
 ```
 
-Let's say that you publish your app and people starts using it. After a while, your user requests a new feature - to be able to search for friends with a certain shoeSize. But you have not indexed shoeSize in your schema, so how do you add that index to the next version of your app? Here's how:
+アプリケーションを公開して人々がそれを使い始めたとしよう。しばらくして、ある靴のサイズを持つ友達を検索できるという新たな機能をユーザがリクエストした。しかし、スキーマでは靴のサイズのインデックスは作成していなかった。アプリケーションの次のバージョンでどのようにインデックスを追加するのか。次のようにする。
 
-1. Keep the line `db.version(1).stores({friends: "++id,name"});` - **Never touch it as long as there are users out there with that version running!**
-2. Instead, add a new line to your code: `db.version(2).stores({friends: "++id,name,shoeSize"});`.
+1. `db.version(1).stores({friends: "++id,name"});` の行はそのままでさわらない。- **そのバージョンを使用しているユーザが存在する限り触ってはいけない。**
+2. 代わりに新たな行を追加する: `db.version(2).stores({friends: "++id,name,shoeSize"});`.
 
-Voila, that's it. Your code can now do stuff like db.friends.where('shoeSize').between(37,39), which would fail in version 1.
+ほら、これだけ。これで、バージョン１では失敗する、`db.friends.where('shoeSize').between(37,39)` のようなコードを実行することができる。
 
-OK, that's nice. But what if you'd need to change the **data architecture**? Let's say you want to split ´name´ into ´firstName´ and ´lastName´ and index those separate. Here's how you do it. (This time I present the entire code containing all versions, so you can see it in it's whole):
+
+OK, これはすばらしい。しかし、**データ構造**を変える必要がある場合はどうか。たとえば、´name´ を´firstName´ と ´lastName´ に分割してそれぞれをインデックス化したいとする。以下がその方法である（今回はすべてのバージョンを含むコード全体を示した。したがって、全体の中でどのようにしているか見ることができる）。
 
 ```js
 var db = new Dexie("FriendsDB");
 db.version(1).stores({friends: "++id,name"});
 db.version(2).stores({friends: "++id,name,shoeSize"};
 db.version(3).stores({friends: "++id,shoeSize,firstName,lastName"}).upgrade(function(t) {
-    // An upgrade function for version 3 will upgrade data based on version 2.
+    // バージョン２に基づくデータをアプデートするバージョン３用のアップデータ関数:
     return t.friends.toCollection().modify(function(friend) {
-        // Modify each friend:
+        // 各friendを更新:
         friend.firstName = friend.name.split(' ')[0];
         friend.lastName = friend.name.split(' ')[1];
         delete friend.name;
@@ -137,16 +138,16 @@ db.version(3).stores({friends: "++id,shoeSize,firstName,lastName"}).upgrade(func
 });
 ```
 
-That's it. Your data will automatically upgrade for existing users.
+これでよし。既存のユーザのデータは自動的に更新されることになる。
 
-So what are the rules to be aware of?
+ここで気をつけるべき点は何か?
 
-* Keep old versions as long as there are code out there with them installed.
-* Create/drop/alter indexes or tables by adding a new `version(x)` with an updated `stores({...})` spec.
-* Tables are not deleted unless you specify `null` as the stores-specification for that table in a new version.
-* New versions need only to specify changed tables.
+* 世の中にそのバージョンのインストール済みのコードがある限り古いバージョンは保持する
+* 更新された`stores({...})`仕様を持つ新たな`version(x)`を追加することによりインデックスを作成/削除/変更する
+* 新たなバージョンのテーブルのstore定義として`null`を指定しない限り、テーブルは削除されない
+* 新たなバージョンで必要なものは変更したテーブルの指定だけである
 
-Important to notice is that in case you got 50 tables and just need to add an index on one of them, you don't need to repeat all tables again in the new version-spec. Just specify an updated version of the table you need to alter. Indexes work differently though - they are dropped as soon as you don't specify them in a new versions.
+テーブルが50個あり、その内の1つにインデックスを追加する必要がある場合、新たなバージョン仕様においてはすべてのテーブルを再定義する必要はないことに注意することが重要である。変更する必要のあるテーブルの更新バージョンを指定するだけでよい。ただし、インデックスは別で、新たなバージョンで指定しないとすぐに削除される。
 
 ```js
 db.version(1).stores({
@@ -154,48 +155,48 @@ db.version(1).stores({
     foo2: 'id,x,y,z',
     foo3: 'id,x,y,z'
 });
-// Delete index 'y' on 'foo1':
+// 'foo1'のインデックス`y`を削除する:
 db.version(2).stores({
     foo1: 'id,x,z'
 });
-// Add index 'x2' on 'foo2':
+// 'foo2'にインデックス`x2`を追加する:
 db.version(3).stores({
     foo2: 'id, x, x2, y, z'
 });
-// Drop table 'foo3':
+// テーブル'foo3'を削除する:
 db.version(4).stores({foo3: null});
 ```
 
-The order of provided versions is not crucial. You may begin with the last version if you like. Dexie will sort the versions before opening the db and regard the max version provided as the target version.
+バージョン定義の順番は重要ではない。そうしたいなら最新のバージョンから始めても良い。DexieはDBを開く前にバージョンをソートし、指定されたうちもっとも大きなバージョンを対象バージョンとみなすからである。
 
-Description of the open / upgrade sequence:
+オープン/アップグレード処理の流れについて:
 
-1. User code calls db.open();
-2. If database is not present, or an earlier version was present, indexedDB's `onupgradeneeded` event is fired and taken care of by Dexie.
-3. Dexie inspects what version is currently used. If no database present, Dexie initializes the last version directly by parsing the stores schema syntax and adding stores and indexes accordingly. No upgrade() functions run in this case.
-4. If a previous version is installed, Dexie will filter out the diff between each version and add/remove stores and indexes sequentially. So also with any registered upgrader function.
+1. ユーザのコードがdb.open()を呼び出す。
+2. データベースが存在しない、あるいは、前のバージョンが存在した場合、indexedDBの`onupgradeneeded` イベントが発火し、Dexieにより処理される。
+3. Dexieは現在使用されているバージョンが何か検査する。データベースが存在しない場合、Dexieはstoreスキーマ文法をパースし、それに従って、最新バージョンを直接初期化し、storeを追加し、インデックスを作成する。この場合はupgrade()関数は実行されない。
+4. 前のバージョンがインストールされている場合は、Dixieは各バージョンのdiffを取り、順番にstoreとインデックスの追加と削除を行う。同時に登録された更新関数も実行する。
 
-Error handling: If any error occur in any upgrade function in the sequence, the upgrade transaction will roll back and db.open() will fail. This means that data will under no circumstances be left half-upgraded.
+エラー処理: これら一連の処理の中で更新関数でエラーが発生した場合、更新トランザクションはロールバックされ、db.open()は失敗する。これはどんな場合でもデータが中途半端に更新された状態になることはないことを意味する。
 
-### Change Tracking
+### 変更を追跡する
 
-With Dexie it's possible to control and monitor each database change. No matter which method is being used for data manipulation, Dexie may tell whether a CREATE, UPDATE or DELETE is about to happen and offer the hook callbacks to manipulate the change if requested. It is also possible to hook into READ operations; to provide a proxy function that will be called whenever an object has been read from database and is about to be delivered to caller.
+Dexieでは各データベースの変更を制御・監視することができる。データの操作にどのメソッドが使用されているかにかかわらず、DexieはCREATE, UPDATE、 DELETEのいずれかが行われているかを知らせることができ、必要に応じて変更を操作するためのフックコールバックを提供している。READ操作をフックすることも可能であり、オブジェクトがデータベースから読み込まれ、呼び出し元に配信されるたび毎に呼び出されるプロキシ関数を提供が可能である。
 
-#### The CRUD Hooks ([CREATE](Table.hook('creating')), [READ](Table.hook('reading')), [UPDATE](Table.hook('updating')), [DELETE](Table.hook('deleting')))
+#### CRUD フック ([CREATE](Table.hook('creating')), [READ](Table.hook('reading')), [UPDATE](Table.hook('updating')), [DELETE](Table.hook('deleting')))
 
-CRUD hooks that enables application code or addons to get involved in any of the CRUD operations taking place underhood. Whenever database is about to be read from or modified, they allow hook implementation to modify what will happen, or just react on the event.
+CRUDフックは事項しているCRUD操作のいずれかにアプリケーションコードやアドオンが関与することを可能にする。データベースから読み込まれたり、データベースが更新されようとするたびに、それを変更したり、イベントに反応したりすることを実装可能にする。
 
-The CRUD hooks could be quite powerful. It is possible to write Dexie addons that performs synchronization, observation, custom advanced indexes, foreignKey implementations, views etc.
+CRUDフックは極めて強力なものである。同期化、監視、高度なカスタムインデックス、外部キー実装、ビューなどを実行するDexieアドオンを作成することが可能だからである。
 
-#### Hooks Documentation
+#### フックに関するドキュメント
 * [hook('creating')](Table.hook('creating'))
 * [hook('reading')](Table.hook('reading'))
 * [hook('updating')](Table.hook('updating'))
 * [hook('deleting')](Table.hook('deleting'))
 
-### The [populate](Dexie.on.populate) Event
+### [populate](Dexie.on.populate) イベント
 
-In case your database need initial data in order to work - data that must only be populated on database creation and never more, you can subscribe to the populate event. This will only be called in case the database is initially created - not when it is upgraded.
+データベースの稼働のために初期データが必要で、そのデータがデータベース作成時に投入されるだけでその後はない場合、populateイベントを購読することができる。これはデータベースが初期作成される時のみ呼び出され、データベースのアップグレードの際には呼び出されない。
 
 ```js
     var db = new Dexie("MyTicketDB");
@@ -206,7 +207,7 @@ In case your database need initial data in order to work - data that must only b
     });
 
     db.on("populate", function() {
-        // Init your DB with some default statuses:
+        // いくつかのデフォルト状態でDBを初期化する:
         db.statuses.add({id: 1, name: "opened", openess: true});
         db.statuses.add({id: 2, name: "closed", openess: false});
         db.statuses.add({id: 3, name: "resolved", openess: false});
@@ -214,13 +215,13 @@ In case your database need initial data in order to work - data that must only b
     });
 ```
 
-Here's also an example of how to populate data from an ajax call: [Ajax Populate Sample](Dexie.on.populate#ajax-populate-sample) 
+ajaxコールによりデータを投入する方法を示す例は [Ajaxによるデータ投入サンプル](Dexie.on.populate#ajax-populate-sample)にある。
 
-### Promises
+### Promise
 
-Dexie comes with its own implementation of [Promise](Promise) based on [promise-light](https://github.com/taylorhakes/promise-light) by [Taylor Hakes](https://github.com/taylorhakes) that is Promise/A+ and ECMAScript 6 compliant. A Promise has a then() method which is called when operation completes or fails. The first argument to the then() method is the `complete` callback and the second is the `fail` callback. In ECMAScript 6, a catch() method is added as a shortcut for then(null, fn) - catching failures - this makes it possible to utilize then() as a success-method only and catch() as an error method only, making your code more readable. Dexie's implementation of Promise also has a finally() method that is called whether or not the operation fails or completes. All asynchronous methods in Dexie returns a Promise instance and this makes the API way more easy to use and makes error handling more robust.
+Dexieは[Taylor Hakes](https://github.com/taylorhakes)による[promise-light](https://github.com/taylorhakes/promise-light)をベースとした、Promise/A+とECMAScript6準拠の独自の[Promise](Promise)を持っている。Promiseは操作が完了または失敗された時に呼び出されるthen()メソッドを持っている。then()メソッドの第1引数は`complete`コールバックであり、第2引数は`fail`コールバックである。ECMAScript6では、失敗を補足するthen(null, fn) のショートカットとしてcatch()メソッドが追加されており、これによりthen()は成功メソッドとしてのみ、caht()はエラーメソッドとしてのみ使用することが可能になる。DexieのPromise実装では操作が失敗しても完了しても呼ばれるfinally()メソッドも持っている。Dexieの非同期メソッドはすべてPromiseのインスタンスを返す。これによりAPIの使用をより簡単に、エラー処理をよりロバストにしている。
 
-How to use Promise line by line:
+Promiseの使い方:
 
 ```js
     var arrayPromise = db.friends.where('name').startsWithIgnoreCase('arnold').toArray();
@@ -228,7 +229,7 @@ How to use Promise line by line:
     arrayPromise.catch(function(err) { console.error(err); );
 ```
 
-But Dexie gives you a little shortcut in all methods returning a promise with a value, so the above code will be equal to:
+ただし、Dexieは値としてPromiseを返すすべてのメソッドにちょっとしたショートカットを用意している。そのため、上のコードは次のように書ける。
 
 ```js
     db.friends.where('name').startsWithIgnoreCase('arnold').toArray(function(a) {
@@ -238,7 +239,7 @@ But Dexie gives you a little shortcut in all methods returning a promise with a 
     });
 ```
 
-<i>Note: Promises are returned from all methods in Dexie that perform asynchronous work. Also, most methods that has a value result, such as `toArray()`, also provide a shortcut for `then()` - you can pass in your callback directly to the method instead of calling then():
+<i>注: 非同期に動作するDexieのメソッドはすべてPromiseを返す。また、`toArray()`のような値を返すほとんどメソッドは`toArray()`のショートカットも提供している。そのため、then()を呼ぶ代わりにメソッドに直接コールバックを渡すことができる。
 </i>
 
 ```js
@@ -246,16 +247,16 @@ But Dexie gives you a little shortcut in all methods returning a promise with a 
     });
 ```
 
-is equivalent to:
+は次のように書ける:
 
 ```js
     db.friends.toArray(function (result) {
     });
 ```
 
-### Catching Certain Exception Classes
+### 特定の例外クラスを補足する
 
-With Dexie's implementation of Promise.catch() enables you to catch certain exception classes as you would do on java or C#:
+DexieのPromise.catch()の実装では、JavaやC#同様、特定の例外クラスを補足可能である。
 
 ```js
     db.friends.where('name').startsWithIgnoreCase('arnold').toArray(function(a) {
@@ -271,31 +272,31 @@ With Dexie's implementation of Promise.catch() enables you to catch certain exce
     });
 ```
 
-##### More about Promises
+##### Promiseに関する更に詳しい情報源
 * http://www.html5rocks.com/en/tutorials/es6/promises/
 * https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise
 * http://promises-aplus.github.io/promises-spec/
 
 ### WhereClause
 
-You can retrieve objects from you [Table](Table) instances using two methods:
+次の2つのメソッドを使って[Table](Table)インスタンスからオブジェクトを検索できる。
 
-* [Table.get()](Table.get()) - retrieve an object by its primary key.
-* [Table.where()](Table.where()) - do an advanced query.
+* [Table.get()](Table.get()) - 主キーでオブジェクトを検索
+* [Table.where()](Table.where()) - 高度なクエリでオブジェクトを検索
 
-Example of a get() query:
+get() クエリの例:
 
     db.friends.get(2).then(function(friend) {
         console.log("Friend number 2: " + JSON.stringify(friend));
     }
 
-Example of a simple where() query:
+シンプルな where() クエリの例:
 
     db.friends.where('shoeSize').above(37).count(function(count) {
         console.log("I have " + count + " friends with shoesize above 37!");
     });
 
-Example of an advanced where() query:
+高度な where() クエリの例:
 
     db.friends.where('shoeSize')
         .between(37, 40)
@@ -307,15 +308,15 @@ Example of an advanced where() query:
             console.log(JSON.stringify(friend));
         });
 
-### [AND](Collection.and()) and [OR](Collection.or())
+### [AND](Collection.and()) と [OR](Collection.or())
 
-Native indexedDB has no support for logical AND or OR operations. Dexie implements this in two different manner, which makes sense for their different purposes in regard to performance. Dexie implements logical OR by executing two different requests simultaneously and act on the union of these request (more about this in [this article](http://www.codeproject.com/Articles/744986/How-to-do-some-magic-with-indexedDB) ).
+indexedDBは論理積（AND）と論理和（OR）をサポートしていない。Dexieはこれらを2つの異なる方法で実装している。両者の異なる目的に照らして性能の面で合理的だからである。Dexieは論理和を2つの異なるリクエストを同時に実行し、これらリクエストの和集合を取るように実装している（これに関する詳細は[この論文](http://www.codeproject.com/Articles/744986/How-to-do-some-magic-with-indexedDB)を参照）。
 
-The `or()` method takes a string argument and then works the same as `where()`, whereas the `and()` method takes a function argument (a filter) and filters the results in an iteration sequence.
+`or()` メソッドは文字列を引数に取り、`where()`と同じように動作する。一方、`and()`メソッドは（フィルター）関数を引数に取り、反復処理において結果をフィルタリングする。
 
-So why is and() and or() implemented differently? The reason is that:
+では、なぜ and()とor()の実装は異なるのか。その理由は次のとおりである。
 
-* Logical OR _cannot_ be done by filtering - we must query the database with two queries to get it.
-* We would gain no performance by letting the database handle Logical AND (launching two separate queries and the filter away entries that don't exist in both collections). The best pick for AND is undoubtedly a plain javascript filter. It also makes it obvious for the caller that it is important to pick a good index in the `where()` method and filter out the rest in the `and()` filter.
+* 論理和（OR）はフィルタリングでは実行_できない_。それを得るには2つのクエリでデータベーすを検索しなければならない。
+* 論理積（AND）の処理をデータベースに任せても（2つの独立したクエリを実行して、両方の結果に共に含まれないエントリを取り除く）パフォーマンスは得られない。論理積実装の最高の選択肢は間違いなくJavascriptによるフィルタリングである。また、呼び出し元には、`where()`メソッドでは適切なインデックスを選択し、`and()`メソッドで残りをフィルタリングすることが重要であることが明らかである。
 
-### [Back to Tutorial](https://github.com/dfahlander/Dexie.js/wiki/Tutorial)
+### [チュートリアルに戻る](Tutorial)

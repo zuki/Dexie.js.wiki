@@ -1,21 +1,21 @@
-[Getting started](Getting-started)
+[始めよう](Getting-started)
 
-[Consuming dexie as a module](Consuming-dexie-as-a-module)
+[Dexieをモジュールとして使用する](Consuming-dexie-as-a-module)
 
-[Architectural Overview](Design)
+[アーキテクチャ概要](Design)
 
-[Live Samples](Samples)
+[ライブサンプル](Samples)
 
-[Best Practices](Best Practices)
+[ベストプラクティス](Best-Practices)
 
-[Migrating existing DB to Dexie](Migrating-existing-DB-to-dexie)
+[既存DBをDexieへ移行する](Migrating-existing-DB-to-dexie)
 
-[Schema Definition Syntax](Version.stores())
+[スキーマ定義文法](Version.stores())
 
-[Using Dexie with Typescript](Typescript)
+[TypescriptでDexieを使用する](Typescript)
 
-[Building Addons](Building Addons)
+[Addonを作成する](Building-Addons)
 
-[Questions and Answers](Questions-and-Answers)
+[Q & A](Questions-and-Answers)
 
-[API Reference (with quick reference)](API-Reference)
+[APIレファレンス（クイックレファレンス付き）](API-Reference)
