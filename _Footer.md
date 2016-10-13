@@ -1,0 +1,1 @@
+Dexie.js - minimalistic and bullet proof indexedDB library

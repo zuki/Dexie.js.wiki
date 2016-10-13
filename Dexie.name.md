@@ -1,0 +1,1 @@
+The database name provided in the Dexie constructor.

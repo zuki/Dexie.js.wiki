@@ -1,0 +1,1 @@
+Returns true if database failed to open.
