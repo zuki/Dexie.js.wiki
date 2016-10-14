@@ -1,68 +1,69 @@
-### Syntax
+### 文法
 
     version.stores(schemaDefinition);
 
-### Parameters
+### パラメタ
 <table>
-<tr><td width=200>schemaDefinition : Object</td><td>Object where each key represents the name of an object store and each value represents its schema</td></tr>
+<tr><td width=200>schemaDefinition : Object</td><td>オブジェクト。ここで、各キーはオブジェクトストアの名前を、各値はスキーマを表す。</td></tr>
 </table>
 
-### Return Value
+### 返り値
 
 [Version](Version)
 
-### Description 
-Specifies tables to be added, altered or deleted in this version. Each key in the schemaDefinition argument represents a table name and each value represents the primary key followed by the list of indexed properties. Note that unlike SQL, you don't need to specify all properties but only the one you wish to index.
+### 記述
+このバージョンで追加、変更、削除するテーブルを指定する。引数schemaDefinitionの各キーはテーブル名を、各値はまず主キーを、次いで索引化する一連のプロパティを表す。SQLとは異なり、すべてのプロパティを指定する必要はなく、インデックス化するものだけで良い。
 
-Please refer to [Database Versioning](Design#database-versioning) that explains how to add, alter or remove a table using the Versioning framework in Dexie.
+Dexieのバージョニング機構を使ってテーブルを追加、変更、削除する方法を説明した[データベースのバージョニング](Design#データベースのバージョニング)を参照されたい。
 
-### Schema Syntax
-
-<table>
-<tr><td>++</td><td>Auto-incremented primary key</td></tr>
-<tr><td>&amp;</td><td>Unique index</td></tr>
-<tr><td>*</td><td>Multi-entry index</td></tr>
-<tr><td>[A+B]</td><td>Compound index or primary key</td></tr>
-</table>
-
-*Detail: Primary keys are implicitly marked as unique.*
-
-### Detailed Schema Syntax
-The first entry in the schema string will always represent the primary key.
+### スキーマ文法
 
 <table>
-<tr><td colspan="3"><i><b>Syntax For Primary Key</b></i></td></tr>
-<tr><td>++keyPath</td><td>Autoincrement primary key</td><td>Means that the primary key will be auto-incremented. Primary key must always be unique.</td></tr>
-<tr><td>++</td><td>Hidden autoincremented primary key</td><td>Means that primary key is auto-incremented but not visible on the objects.</td></tr>
-<tr><td>keyPath</td><td>Dont autoincrement primary key</td><td>Means that primary key can be any type and we have to provide it ourself</td></tr>
-<tr><td><i>(blank)</i></td><td>Hidden primary key</td><td>Leaving the first entry blank means that primary key is hidden and not auto-incremented</td></tr>
-<tr><td colspan="3"><i><b>Syntax For Indexes</b></i></td></tr>
-<tr><td>keyPath</td><td></td><td>Means that keyPath is indexed</td></tr>
-<tr><td>&amp;keyPath</td><td>Unique</td><td>Means that keyPath is indexed and keys must be unique</td></tr>
-<tr><td>*keyPath</td><td>Multi-valued</td><td>Means that if key is an array, each array value will be regarded as a key to the object.</td></tr>
-<tr><td>[keyPath1+keyPath2]</td><td>Compound</td><td>Defining a compound index for keyPath1 and keyPath2</td></tr>
+<tr><td>++</td><td>自動採番の主キー</td></tr>
+<tr><td>&amp;</td><td>ユニークインデックス</td></tr>
+<tr><td>*</td><td>複数値インデックス</td></tr>
+<tr><td>[A+B]</td><td>複合インデックス/主キー</td></tr>
 </table>
 
-_NOTE: keyPath represents a property name or a dotted path to a nested property._
+*詳細: 主キーは暗黙的にユニークとみなされる*
 
-### Sample
+### 詳細なスキーマ文法
+
+スキーマ定義文字列の最初のエントリは常に主キーを表す。
+
+<table>
+<tr><td colspan="3"><i><b>主キーの文法</b></i></td></tr>
+<tr><td>++keyPath</td><td>自動採番の主キー</td><td>主キーは自動採番されることを意味する。主キーは常にユニークでなければならない。</td></tr>
+<tr><td>++</td><td>隠し自動採番主キー</td><td>主キーは自動採番されるが、オブジェクト上では見ることはできないことを意味する。</td></tr>
+<tr><td>keyPath</td><td>自動採番しない主キー</td><td>主キーはどんな型でもよいが、自分で指定しなければならないことを意味する。</td></tr>
+<tr><td><i>(空欄)</i></td><td>隠し主キー</td><td>最初のエントリーを空欄にすることは、主キーは隠され、自動採番されないことを意味する。</td></tr>
+<tr><td colspan="3"><i><b>インデックスの文法</b></i></td></tr>
+<tr><td>keyPath</td><td></td><td>keyPathはインデックス化されることを意味する。</td></tr>
+<tr><td>&amp;keyPath</td><td>ユニーク</td><td>keyPathはインデックス化され、キーはユニークでなければならないことを意味する。</td></tr>
+<tr><td>*keyPath</td><td>複数値</td><td>キーが配列の場合は、各配列値がオブジェクトのキーだとみなされることを意味する。</td></tr>
+<tr><td>[keyPath1+keyPath2]</td><td>複合</td><td>keyPath1とkeyPath2の複合インデックスを定義する。</td></tr>
+</table>
+
+_注: keyPathはプロパティ名を、ドット区切りのパスはネスト化プロパティを表す。_
+
+### 例
 
 ```js
 var db = new Dexie('MyDatabase');
 db.version(1).stores({
-    friends: '++id,name,shoeSize', // Primary Key is auto-incremented (++id)
-    pets: 'id, name, kind',        // Primary Key is not auto-incremented (id)
-    cars: '++, name',              // Primary Key auto-incremented but not inbound
-    enemies: ',name,*weaknesses',  // Primary key is neither inbound nor auto-incr
-                                   // 'weaknesses' contains an array of keys (*)
-    users: 'meta.ssn, addr.city',  // Dotted keypath refers to nested property 
-    people: '[name+ssn], &ssn'     // Compound primary key. Unique index ssn
+    friends: '++id,name,shoeSize', // 主キーは自動採番 (++id)
+    pets: 'id, name, kind',        // 主キーは自動採番されない (id)
+    cars: '++, name',              // 主キーは自動採番だが、外からは見えない
+    enemies: ',name,*weaknesses',  // 主キーは外から見えず、自動採番もされない
+                                   // 'weaknesses' はキーの配列を含む (*)
+    users: 'meta.ssn, addr.city',  // ドット区切りのkeypathはネスとかプロパティを表す
+    people: '[name+ssn], &ssn'     // 複合主キー。ユニークインデックスのssn
 });
 ```
 
-### Detailed Sample
+### 詳細例
 
-This sample shows how to define the schema of a given version:
+次の例は所定のバージョンのスキーマを定義する方法を示す。
 
 ```js
 var db = new Dexie("FriendsAndPetsDatabase");
@@ -100,27 +101,27 @@ db.transaction('rw', db.users, function () {
 });
 ```
 
-### Detailed Sample Explained
+### 詳細例の説明
 
-* Table "users" has:
-  * an auto-incremented primary key named **id**
-  * an index on the **name** property which could be of any type.
-  * a unique index on the **username** property
-  * a _multi_ index on the **email** proptery, meaning that it allow multiple emails and the possibility to index each of them and find the single user object. _NOTE! This feature lacks support in IE._
-  * an index on the netsted property 'address.city'
-* Table "relations" doesnt have a "visible" primary key (however, it must have one autoincremented internally)
-* Table "relations" has index on the **userId1**, **userId2** and **relation** properties
-* Table "relations" has a compound index of the properties **userId1 and userId2 combined** _NOTE! This feature lacks support in IE._
+* テーブル "users" は以下を持つ:
+  * **id**という名の児童採番の主キー
+  * 任意の型の**name**プロパティのインデックス
+  * **username**プロパティのユニークインデックス
+  * **email**プロパティの_マルチ_インデックス。これはインデックスには複数のemailの登録を許すこと、各emailをインデックス化し、単一のuserオブジェクトを検索する事ができることを意味する。_注意! この機能はIEではサポートされない。_
+  * ネスト化プロパティ'address.city'のインデックス
+* テーブル "relations" は「外部から見える」主キーを持たない（ただし、内部的には自動採番される主キーを持っている）
+* テーブル "relations" はプロパティ **userId1**、**userId2**、**relation**のインデックスを持つ。
+* テーブル "relations" はプロパティ **userId1 と userId2 を合わせた**複合インデックスを持つ。_注意! この機能はIEではサポートされない。_
 
-Queries you could do with these indexes:
+これらのインデックスを使って行えるクエリーの例:
 
-* `db.users.get(2)` will give you the user with id 2
-* `db.users.where('name').startsWithIgnoreCase('da')` - will give you all users starting with "da"
-* `db.users.where('username').equals('usrname').first()` - will give you the user with username 'usrname'
-* `db.users.where('email').startsWith('david@').distinct()` - will give you the users that have any of their emails starting with 'david@'
-* `db.users.where('address.city').equalsIgnoreCase('malmö')` - will give you all users residing in Malmö.
-* `db.relations.where('userId1').equals(2)` - will give you all relations that user with id 2 has to other users
-* `db.relations.where('relation').anyOf('wife', 'husband', 'son', 'daughter')` - will give you all family relations.
-* `db.relations.where('userId1').equals(2).or('userId2').equals(2)` - will give you all relations that user with id 2 has to other users or other users have to user 2
-* `db.relations.where('[userId1+userId2]').equals([2,3])` - will give you all the relations that user 2 has to user 3
-* `db.relations.where('[userId1+userId2]').equals([2,3]).or('[userId1+userId2]').equals([3,2])` - will give you all the relations that user 2 has to user 3 or user 3 has to user 2.
+* `db.users.get(2)` - idが2のユーザが得られる
+* `db.users.where('name').startsWithIgnoreCase('da')` - namaeが"da"で始まるすべてのユーザが得られる
+* `db.users.where('username').equals('usrname').first()` - usernameが"usename"のユーザが得られる
+* `db.users.where('email').startsWith('david@').distinct()` - emailのどれかが'david@'で始まるユーザが得られる
+* `db.users.where('address.city').equalsIgnoreCase('malmö')` - Malmöに住んでいるすべてのユーザが得られる
+* `db.relations.where('userId1').equals(2)` - idが2ユーザが他のユーザに対して持つすべての関係が得られる
+* `db.relations.where('relation').anyOf('wife', 'husband', 'son', 'daughter')` - すべての家族関係が得られる
+* `db.relations.where('userId1').equals(2).or('userId2').equals(2)` - idが2のユーザが他のユーザに対して持つ、あるいは他のユーザがidが2のユーザに対して持つすべての関係が得られる
+* `db.relations.where('[userId1+userId2]').equals([2,3])` - ユーザ2がユーザ3に対して持つすべての関係が得られる
+* `db.relations.where('[userId1+userId2]').equals([2,3]).or('[userId1+userId2]').equals([3,2])` - ユーザ2がユーザ3に対して持つ、あるいはユーザ3がユーザ2に対して持つすべての関係が得られるw
