@@ -1,19 +1,19 @@
-Dexie is designed for being extended by addons.
+Dexieはアドオンで拡張できるよう設計されている。
 
-### Methods for Extending Dexie
+### Dexieを拡張するメソッド
 
 #### [Dexie.addons](Dexie.addons)
-This array contains functions that extends Dexie. An addon may register itself in Dexie.addons by using `Dexie.addons.push(fn)`. Example:
+この配列はDexieを拡張する関数を含む。アドオンは `Dexie.addons.push(fn)` を使うことで自らをDexie.addonsに登録できる。以下はその例である。
 
 ```js
 import Dexie from 'dexie';
 
 export function ForEachAddon (db) {
-    // Makes it possible to use forEach() instead of each() on collections.
+    // コレクションでeach()の代わりにforEach()を使えるようにする。
     db.Collection.prototype.forEach = db.Collection.prototype.each;
 }
-    
-// Register the addon to be included by default (optional)
+
+// アドオンをデフォルトで含まれるように登録する（オプション）
 Dexie.addons.push(ForEachAddon);
 
 ```
@@ -23,63 +23,62 @@ ES5:
 ```js
 
 function ForEachAddon (db) {
-    // Makes it possible to use forEach() instead of each() on collections.
+    // コレクションでeach()の代わりにforEach()を使えるようにする。
     db.Collection.prototype.forEach = db.Collection.prototype.each;
 }
-    
-// Register the addon to be included by default (optional)
+
+// アドオンをデフォルトで含まれるように登録する（オプション）
 Dexie.addons.push(ForEachAddon);
 
 ```
 
 
-#### Understanding where Dexie classes reside
-Dexie classes such as Collection, Table, WriteableTable are created in the closure scope of the Dexie constructor. To extend the prototypes you must work with an instance of Dexie. See example above.
+#### Dexieのクラスがどこにあるかを理解する
+Dexie classes such as CollectionやTable、WriteableTableなどのDexieのクラスはDexieのコンストラクタのクロージャスコープに作成されている。Prototypeを拡張するには、Dexieのインスタンスを使用しなければならない。以下の例を参照されたい。
 
-#### Overriding existing methods
-To override an existing method on any class, you can just change its current value to your own function. A handy function for overriding is the Dexie.override() function. Example:
+#### 既存のメソッドをオーバーライドする
+任意のクラスの既存のメソッドをオーバーライドするには、単にその現在値を独自の関数に変更すればよい。オーバーライドするための手軽な関数がDexie.override()である。以下はその例である。
 
 ```js
 db.Collection.prototype.each = Dexie.override (db.Collection.prototype.each, function (originalEach) {
     return function () {
         var returnValue = originalEach.apply(this, arguments);
-        // Do some more stuff
+        // 何らかの追加処理
         return returnValue;
     }
 });
 ```
 
-#### Protected methods
-The API Reference does not document the protected methods and properties of Dexie. You may however look into the code and find lots of methods and properties with a leading underscore. Your addon may then override protected methods to change the behaviour of the database engine.
-To see an example of this, look at how [Dexie.Observable.js](https://github.com/dfahlander/Dexie.js/blob/master/addons/Dexie.Observable/src/Dexie.Observable.js) is implemented.
+#### Protectedなメソッド
+APIリファレンスにはDexieのprotectedなメソッドやプロパティの記述はない。しかし、コードを見ると、先頭がアンダースコアのたくさんのメソッドやプロパティを見つけるだろう。独自のアドロンではデータベースエンジンのふるまいを変更するためにprotectedなメソッドをオーバーライドできる。これの例を見るためには、[Dexie.Observable.js](https://github.com/dfahlander/Dexie.js/blob/master/addons/Dexie.Observable/src/Dexie.Observable.js)がどのように実装されているかを見よ。
 
-Note: We will try to keep all the not-yet-documented underscore properties and methods backward compatible as much as possible, but it's not a guarantee. To be certain we inform you about important API changes, please let [us](https://github.com/dfahlander/Dexie.js/graphs/contributors) know about your addon and where to find its source. To be even more certain, let your addon reside under your fork of Dexie.js/addons and keep us updated with pull requests.
+注: 我々は互換性のためまだ文書化されていないアンダースコア付きのプロパティやメソッドのすべてをできるだけ保持するつもりであるが、保証するものではない。重要なAPIの変更について確実に情報提供できるように、開発したアドオンについて、そのソースのアクセスアドレスとともに[我々](https://github.com/dfahlander/Dexie.js/graphs/contributors)に知らせて欲しい。さらに確実にするためには、アドオンをフォークしたDexie.js/addonsに置き、プルリクエストで最新情報を知らせて欲しい。
 
-#### When to use prototype and not
-All inner classes (Collection, WhereClause, Table, Transaction, etc) use prototype for all its methods. This is because it will optimize instance creations. But the main Dexie class itself does not use prototype for now since instance creation is more rare with the main class which is a typical singleton.
+#### Prototypeを使う場合と使わない場合
+すべての内部クラス（Collection, WhereClause, Table, Transactionなど）はすべてのメソッドでprototypeを使用している。これはインスタンスの生成を最適化するためである。しかし、メインとなるDexieクラス自体は今のところprototypeを使用していない。なぜなら、メインクラスは通常シングルトンであり、インスタンスを生成することは極めて稀だからである。
 
-So to extend or override methods on the main class (Dexie), you should change the property on the given db instance that your addon retrieves in its first argument. For all other internal classes, such as Collection, WhereClause, Table, etc, all methods are prototyped, so you can override the prototype of it.
+したがって、メインクラス（Dexie）のメソッドを拡張またはオーバーライドするには、アドオンに第1引数で渡される対象となるDBインスタンスのプロパティを変更するべきである。他のすべての内部クラス（Collection, WhereClause, Tableなど）については、すべてのメソッドはprototypeを使用しているので、そのprototypeをオーバーライドすることができる。
 
-#### Creating Subclasses
-Another way to extend dexie is to derive from it or make your extension create new classes that derives from existing ones. For example, you could derive from Table or WriteableTable and then override the protected method db._tableFactory() method and create your instance there.
+#### サブクラスを作成する
+Dexieを拡張するもう一つの方法は、Dexieを派生させるか、既存のクラスを派生させた新たなクラスを作成してアドオンを作成する方法である。たとえば、TableかWriteableTableを派生させてprotectedメソッド db._tableFactory() をオーバーライドし、そこでインスタンスを作成する。
 
-#### Alternate way of doing an addon
-Instead of registering into Dexie.addons, you could instead create a derived class and call it something else. Example:
+#### アドオンを実行するもう一つの方法
+Dexie.addonsに登録する代わりに派生クラスを作成してそれを呼び出す。以下はその例である。
 
 ```js
 import Dexie from 'dexie';
 
 class MyDerivedDexie extends Dexie {
 	anotherProperty;
-	
+
 	anotherMethod() {
-		// Do something here...
+		// ここで何かを行う...
 	}
 
-    constructor (name, options) {
-		super(name, options);
-		this.anotherProperty = "other prop";
-    }
+  constructor (name, options) {
+  	super(name, options);
+  	this.anotherProperty = "other prop";
+  }
 }
 
 ```
@@ -90,12 +89,12 @@ function MyDerivedDexie (dbname, options) {
     Dexie.call(this, dbname, options);
     this.anotherProperty = "other prop";
     this.anotherMethod = function () {
-        // Do something here...
+        // ここで何かを行う...
     };
 }
 ```
 
-To use the addon:
+このアドオンを使う:
 
 ```js
 var db = new MyDerivedDexie("DerivedSampleDB");
@@ -103,9 +102,10 @@ alert (db.anotherProperty);
 db.anotherMethod ();
 ```
 
-#### Creating an AMD based addon
+#### AMDベースのアドオンを作成する
 
-If you write a pure AMD based addon, you should (by convention) not register it to Dexie.addons but let the module user explicitely provide your addon as an option to the Dexie constructor.
+純粋なAMDベースのアドオンを作成する場合は、（慣例により）Dexie.addonsに登録してはならない。ユーザがDexieのコンストラクタでオプションとしてアドオンを明示的に指定できるモジュールとする。
+
 ```js
 define('Dexie.NequalAddon', ["Dexie"], function (Dexie) {
     function NequalAddon (db) {
@@ -113,11 +113,11 @@ define('Dexie.NequalAddon', ["Dexie"], function (Dexie) {
            return this.below(value).or(this._ctx.index).above(value);
         };
     }
-    return NequalAddon;    
+    return NequalAddon;
 }
 ```
 
-To use your addon:
+このアドオンを使う:
 ```js
 require(['Dexie', 'Dexie.NequalAddon'], function (Dexie, DexieNequalAddon) {
     var db = new Dexie('testdb', {addons: [DexieNequalAddon]});
